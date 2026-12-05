@@ -1,6 +1,6 @@
 # Settings
 
-**wp-admin → Work Log → Settings** (needs `manage_options`). Also linked as "Settings" on the Plugins screen.
+**wp-admin → Work Log → Settings** (needs `manage_options`). Also linked as "Settings" on the Plugins screen. The screen uses the same design as the Attend Tech admin screens: cards, switches, role chips and a sidebar with the Save button, a few numbers and the shortcodes (`assets/css/admin.css`, loaded on this screen only).
 
 Everything is stored in one option, `worklog_settings`. Read a value with `ForaziTech\WorkLog\Admin\Settings::get( 'key' )`.
 

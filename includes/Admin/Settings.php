@@ -5,6 +5,8 @@ namespace ForaziTech\WorkLog\Admin;
 defined( 'ABSPATH' ) or die( 'Direct Access is not allowed.' );
 
 use ForaziTech\WorkLog\Capabilities;
+use ForaziTech\WorkLog\Entries\EntryRepository;
+use ForaziTech\WorkLog\Install\Installer;
 use ForaziTech\WorkLog\Integrations\AttendTech;
 use ForaziTech\WorkLog\Traits\Singleton;
 
@@ -31,6 +33,7 @@ class Settings {
     public function __construct() {
         add_action( 'admin_menu', [ $this, 'menu' ] );
         add_action( 'admin_init', [ $this, 'register' ] );
+        add_action( 'admin_enqueue_scripts', [ $this, 'enqueue' ] );
     }
 
     /* ------------------------------------------------------------------
@@ -111,17 +114,6 @@ class Settings {
                 'default'           => self::defaults(),
             ]
         );
-
-        add_settings_section( 'worklog_general', __( 'Work log', 'worklog' ), '__return_false', self::PAGE );
-        add_settings_section( 'worklog_access', __( 'Who can see everyone', 'worklog' ), [ $this, 'access_intro' ], self::PAGE );
-        add_settings_section( 'worklog_integrations', __( 'Weekends and holidays', 'worklog' ), '__return_false', self::PAGE );
-        add_settings_section( 'worklog_data', __( 'Data', 'worklog' ), '__return_false', self::PAGE );
-
-        add_settings_field( 'daily_target', __( 'Full day', 'worklog' ), [ $this, 'field_daily_target' ], self::PAGE, 'worklog_general', [ 'label_for' => 'worklog-daily-target' ] );
-        add_settings_field( 'days_back', __( 'Editable days', 'worklog' ), [ $this, 'field_days_back' ], self::PAGE, 'worklog_general', [ 'label_for' => 'worklog-days-back' ] );
-        add_settings_field( 'view_roles', __( 'All Work Logs', 'worklog' ), [ $this, 'field_view_roles' ], self::PAGE, 'worklog_access' );
-        add_settings_field( 'attend_tech', __( 'Attend Tech', 'worklog' ), [ $this, 'field_attend_tech' ], self::PAGE, 'worklog_integrations' );
-        add_settings_field( 'delete_data', __( 'When the plugin is deleted', 'worklog' ), [ $this, 'field_delete_data' ], self::PAGE, 'worklog_data' );
     }
 
     /**
@@ -149,101 +141,185 @@ class Settings {
         return $clean;
     }
 
+    /** Admin stylesheet, on this screen only (same look as Attend Tech). */
+    public function enqueue( $hook ) {
+        if ( $hook === 'toplevel_page_' . self::PAGE ) {
+            wp_enqueue_style( 'worklog-admin', WORKLOG_PLUGIN_URL . 'assets/css/admin.css', [], WORKLOG_PLUGIN_VERSION );
+        }
+    }
+
     public function render() {
         if ( ! current_user_can( 'manage_options' ) ) {
             return;
         }
+        $s         = self::all();
+        $installed = AttendTech::instance()->is_installed();
         ?>
-        <div class="wrap">
-            <h1><?php esc_html_e( 'Work Log Settings', 'worklog' ); ?></h1>
+        <div class="wrap wl-admin">
+            <hr class="wp-header-end">
 
-            <p>
-                <?php esc_html_e( 'Put the screens on any page with a shortcode or the Elementor widgets (category "Work Log"):', 'worklog' ); ?>
-                <code>[worklog_my_log]</code>
-                <code>[worklog_all_logs]</code>
-            </p>
+            <div class="wl-admin__title">
+                <span class="wl-card__icon dashicons dashicons-clock" aria-hidden="true"></span>
+                <div>
+                    <h1><?php esc_html_e( 'Work Log Settings', 'worklog' ); ?></h1>
+                    <p><?php esc_html_e( 'Daily work log rules, access and data.', 'worklog' ); ?></p>
+                </div>
+            </div>
 
-            <form method="post" action="options.php">
-                <?php
-                settings_fields( self::GROUP );
-                do_settings_sections( self::PAGE );
-                submit_button();
-                ?>
+            <?php settings_errors(); ?>
+
+            <form method="post" action="options.php" class="wl-admin__layout">
+                <?php settings_fields( self::GROUP ); ?>
+
+                <div class="wl-admin__main">
+                    <?php $this->card_start( 'dashicons-admin-generic', __( 'General', 'worklog' ), __( 'Calendar colours and how far back people can change their log.', 'worklog' ) ); ?>
+                        <div class="wl-settings-grid">
+                            <div class="wl-setting">
+                                <label class="wl-setting__label" for="worklog-daily-target"><?php esc_html_e( 'Full day', 'worklog' ); ?></label>
+                                <div class="wl-input-group">
+                                    <input type="number" id="worklog-daily-target" name="<?php echo esc_attr( $this->name( 'daily_target' ) ); ?>" value="<?php echo esc_attr( $s['daily_target'] ); ?>" min="0.5" max="24" step="0.25">
+                                    <span><?php esc_html_e( 'hours', 'worklog' ); ?></span>
+                                </div>
+                                <p class="wl-setting__help"><?php esc_html_e( 'A day with at least this many hours is green in the calendar; less is yellow.', 'worklog' ); ?></p>
+                            </div>
+
+                            <div class="wl-setting">
+                                <label class="wl-setting__label" for="worklog-days-back"><?php esc_html_e( 'Editable days', 'worklog' ); ?></label>
+                                <div class="wl-input-group">
+                                    <input type="number" id="worklog-days-back" name="<?php echo esc_attr( $this->name( 'days_back' ) ); ?>" value="<?php echo esc_attr( $s['days_back'] ); ?>" min="0" max="3650" step="1">
+                                    <span><?php esc_html_e( 'days', 'worklog' ); ?></span>
+                                </div>
+                                <p class="wl-setting__help"><?php esc_html_e( 'How many past days users can still add, edit or delete work for. 0 = no limit. Older days stay visible but are locked. Administrators are never locked.', 'worklog' ); ?></p>
+                            </div>
+                        </div>
+                    <?php $this->card_end(); ?>
+
+                    <?php $this->card_start( 'dashicons-groups', __( 'Who can see everyone', 'worklog' ), __( 'Roles that can open All Work Logs and see every user\'s work.', 'worklog' ) ); ?>
+                        <div class="wl-setting">
+                            <span class="wl-setting__label"><?php esc_html_e( 'All Work Logs', 'worklog' ); ?></span>
+                            <div class="wl-chips">
+                                <?php
+                                foreach ( wp_roles()->get_names() as $role => $label ) :
+                                    $is_admin = $role === 'administrator';
+                                    // Ticked = the role has the capability now (also when given with a role editor).
+                                    $role_obj = get_role( $role );
+                                    $has      = $role_obj && $role_obj->has_cap( Capabilities::VIEW_ALL );
+                                    ?>
+                                    <label>
+                                        <input type="checkbox" name="<?php echo esc_attr( $this->name( 'view_roles' ) ); ?>[]" value="<?php echo esc_attr( $role ); ?>" <?php checked( $is_admin || $has ); ?> <?php disabled( $is_admin ); ?>>
+                                        <span><?php if ( $is_admin ) : ?><span class="dashicons dashicons-lock" aria-hidden="true"></span><?php endif; ?><?php echo esc_html( translate_user_role( $label ) ); ?></span>
+                                    </label>
+                                <?php endforeach; ?>
+                            </div>
+                            <p class="wl-setting__help"><?php esc_html_e( 'These roles get the worklog_view_all capability. Everyone else only sees their own log. Administrators can always see everyone, and they can also add and edit anyone\'s work.', 'worklog' ); ?></p>
+                        </div>
+                    <?php $this->card_end(); ?>
+
+                    <?php $this->card_start( 'dashicons-calendar-alt', __( 'Weekends and holidays', 'worklog' ), __( 'Off days shown in the calendars.', 'worklog' ) ); ?>
+                        <div class="wl-settings-grid">
+                            <div class="wl-setting wl-setting--wide">
+                                <span class="wl-setting__label"><?php esc_html_e( 'Attend Tech', 'worklog' ); ?></span>
+                                <span class="wl-status <?php echo $installed ? '' : 'is-off'; ?>"><?php echo $installed ? esc_html__( 'Attend Tech is active', 'worklog' ) : esc_html__( 'Attend Tech is not active', 'worklog' ); ?></span>
+                                <label class="wl-switch">
+                                    <input type="checkbox" name="<?php echo esc_attr( $this->name( 'attend_tech' ) ); ?>" value="1" <?php checked( (bool) $s['attend_tech'] ); ?>>
+                                    <span class="wl-switch__track" aria-hidden="true"></span>
+                                    <?php esc_html_e( 'Show weekends and holidays from Attend Tech', 'worklog' ); ?>
+                                </label>
+                                <p class="wl-setting__help">
+                                    <?php
+                                    echo $installed
+                                        ? esc_html__( 'Each user sees their own weekends (schedule / duty roster) and holidays.', 'worklog' )
+                                        : esc_html__( 'No weekends or holidays are shown until Attend Tech is active. Nothing else changes.', 'worklog' );
+                                    ?>
+                                </p>
+                            </div>
+                        </div>
+                    <?php $this->card_end(); ?>
+
+                    <?php $this->card_start( 'dashicons-database', __( 'Data', 'worklog' ), __( 'What happens to the work log when the plugin is deleted.', 'worklog' ) ); ?>
+                        <div class="wl-setting">
+                            <span class="wl-setting__label"><?php esc_html_e( 'When the plugin is deleted', 'worklog' ); ?></span>
+                            <label class="wl-switch">
+                                <input type="checkbox" name="<?php echo esc_attr( $this->name( 'delete_data' ) ); ?>" value="1" <?php checked( (bool) $s['delete_data'] ); ?>>
+                                <span class="wl-switch__track" aria-hidden="true"></span>
+                                <?php esc_html_e( 'Delete all work log entries and settings', 'worklog' ); ?>
+                            </label>
+                            <p class="wl-setting__help"><?php esc_html_e( 'Turn off to keep the data when the plugin is deleted from the Plugins screen. Deactivating never deletes anything.', 'worklog' ); ?></p>
+                        </div>
+                    <?php $this->card_end(); ?>
+                </div>
+
+                <aside class="wl-admin__side">
+                    <section class="wl-card">
+                        <div class="wl-card__body">
+                            <?php foreach ( $this->stats() as $label => $value ) : ?>
+                                <div class="wl-stat"><?php echo esc_html( $label ); ?> <b><?php echo esc_html( $value ); ?></b></div>
+                            <?php endforeach; ?>
+                            <button type="submit" class="wl-btn wl-btn--primary wl-btn--block">
+                                <span class="dashicons dashicons-saved" aria-hidden="true"></span><?php esc_html_e( 'Save settings', 'worklog' ); ?>
+                            </button>
+                        </div>
+                    </section>
+
+                    <section class="wl-card">
+                        <div class="wl-card__head">
+                            <span class="wl-card__icon dashicons dashicons-shortcode" aria-hidden="true"></span>
+                            <div class="wl-card__head-text">
+                                <h2><?php esc_html_e( 'Show it on a page', 'worklog' ); ?></h2>
+                                <p><?php esc_html_e( 'Shortcode or Elementor widget (category "Work Log").', 'worklog' ); ?></p>
+                            </div>
+                        </div>
+                        <div class="wl-card__body">
+                            <div class="wl-code"><span><?php esc_html_e( 'My Work Log', 'worklog' ); ?></span><code>[worklog_my_log]</code></div>
+                            <div class="wl-code"><span><?php esc_html_e( 'All Work Logs', 'worklog' ); ?></span><code>[worklog_all_logs]</code></div>
+                        </div>
+                    </section>
+                </aside>
             </form>
         </div>
         <?php
     }
 
-    /* ------------------------------------------------------------------
-     * Fields
-     * ------------------------------------------------------------------ */
-
     private function name( $key ) {
         return self::OPTION . '[' . $key . ']';
     }
 
-    public function field_daily_target() {
+    /** Card opening markup: icon, title, help. */
+    private function card_start( $icon, $title, $help ) {
         ?>
-        <input type="number" id="worklog-daily-target" name="<?php echo esc_attr( $this->name( 'daily_target' ) ); ?>" value="<?php echo esc_attr( self::get( 'daily_target' ) ); ?>" min="0.5" max="24" step="0.25" class="small-text"> <?php esc_html_e( 'hours', 'worklog' ); ?>
-        <p class="description"><?php esc_html_e( 'A day with at least this many hours is green in the calendar; less is yellow.', 'worklog' ); ?></p>
+        <section class="wl-card">
+            <div class="wl-card__head">
+                <span class="wl-card__icon dashicons <?php echo esc_attr( $icon ); ?>" aria-hidden="true"></span>
+                <div class="wl-card__head-text">
+                    <h2><?php echo esc_html( $title ); ?></h2>
+                    <p><?php echo esc_html( $help ); ?></p>
+                </div>
+            </div>
+            <div class="wl-card__body">
         <?php
     }
 
-    public function field_days_back() {
-        ?>
-        <input type="number" id="worklog-days-back" name="<?php echo esc_attr( $this->name( 'days_back' ) ); ?>" value="<?php echo esc_attr( self::get( 'days_back' ) ); ?>" min="0" max="3650" step="1" class="small-text"> <?php esc_html_e( 'days', 'worklog' ); ?>
-        <p class="description"><?php esc_html_e( 'How many past days users can still add, edit or delete work for. 0 = no limit. Older days stay visible but are locked.', 'worklog' ); ?></p>
-        <?php
+    private function card_end() {
+        echo '</div></section>';
     }
 
-    public function access_intro() {
-        echo '<p>' . esc_html__( 'These roles get the worklog_view_all capability: they can open [worklog_all_logs] and see every user\'s work. Everyone else only sees their own log.', 'worklog' ) . '</p>';
-    }
-
-    public function field_view_roles() {
-        echo '<fieldset>';
-        foreach ( wp_roles()->get_names() as $role => $label ) {
-            $is_admin = $role === 'administrator';
-            // Ticked = the role has the capability now (also when given with a role editor).
-            $role_obj = get_role( $role );
-            $has      = $role_obj && $role_obj->has_cap( Capabilities::VIEW_ALL );
-            printf(
-                '<label style="display:block;margin-bottom:4px"><input type="checkbox" name="%1$s[]" value="%2$s" %3$s %4$s> %5$s</label>',
-                esc_attr( $this->name( 'view_roles' ) ),
-                esc_attr( $role ),
-                checked( $is_admin || $has, true, false ),
-                disabled( $is_admin, true, false ),
-                esc_html( translate_user_role( $label ) )
-            );
+    /** Sidebar numbers: entries in total, people logging today, hours today. */
+    private function stats() {
+        global $wpdb;
+        $table = EntryRepository::table();
+        if ( ! Installer::table_exists() ) {
+            return [];
         }
-        echo '<p class="description">' . esc_html__( 'Administrators can always see everyone.', 'worklog' ) . '</p>';
-        echo '</fieldset>';
-    }
+        $today = wp_date( 'Y-m-d' );
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own table name
+        $total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" );
+        $row   = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(DISTINCT user_id) AS people, COALESCE(SUM(hours), 0) AS hours FROM {$table} WHERE work_date = %s", $today ) );
+        // phpcs:enable
 
-    public function field_attend_tech() {
-        $installed = AttendTech::instance()->is_installed();
-        ?>
-        <label>
-            <input type="checkbox" name="<?php echo esc_attr( $this->name( 'attend_tech' ) ); ?>" value="1" <?php checked( (bool) self::get( 'attend_tech' ) ); ?>>
-            <?php esc_html_e( 'Show weekends and holidays from Attend Tech in the calendars', 'worklog' ); ?>
-        </label>
-        <p class="description">
-            <?php
-            echo $installed
-                ? esc_html__( 'Attend Tech is active: each user sees their own weekends (schedule / duty roster) and holidays.', 'worklog' )
-                : esc_html__( 'Attend Tech is not active, so no weekends or holidays are shown. Nothing else changes.', 'worklog' );
-            ?>
-        </p>
-        <?php
-    }
-
-    public function field_delete_data() {
-        ?>
-        <label>
-            <input type="checkbox" name="<?php echo esc_attr( $this->name( 'delete_data' ) ); ?>" value="1" <?php checked( (bool) self::get( 'delete_data' ) ); ?>>
-            <?php esc_html_e( 'Delete all work log entries and settings', 'worklog' ); ?>
-        </label>
-        <p class="description"><?php esc_html_e( 'Untick to keep the data when the plugin is deleted from the Plugins screen. Deactivating never deletes anything.', 'worklog' ); ?></p>
-        <?php
+        return [
+            __( 'Entries', 'worklog' )         => number_format_i18n( $total ),
+            __( 'Logged today', 'worklog' )    => number_format_i18n( $row ? (int) $row->people : 0 ),
+            __( 'Hours today', 'worklog' )     => number_format_i18n( $row ? (float) $row->hours : 0, 1 ),
+        ];
     }
 }

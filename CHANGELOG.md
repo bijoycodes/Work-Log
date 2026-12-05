@@ -12,7 +12,7 @@ All notable changes to Work Log. Format: [Keep a Changelog](https://keepachangel
 - Elementor widgets "My Work Log" and "All Work Logs" (category "Work Log"). Widgets and shortcodes have no options: they show the ready-made screen with a List / Calendar switch.
 - Optional Attend Tech integration for weekends and holidays (nothing shown without it).
 - Capability `worklog_view_all` (administrators on activation).
-- Settings page (wp-admin → Work Log → Settings): full-day hours, editable days (older days locked), roles that see everyone, Attend Tech on / off, delete data on uninstall.
+- Settings page (wp-admin → Work Log → Settings), styled like the Attend Tech admin screens (cards, switches, role chips, save sidebar; `assets/css/admin.css`): full-day hours, editable days (older days locked), roles that see everyone, Attend Tech on / off, delete data on uninstall.
 - All Work Logs: Day period (default) with a single-date picker; user photos in the people list and profile.
 - All Work Logs: administrators can add work for anyone on any past day and edit / delete anyone's tasks (REST `user_id`, filter `worklog_can_edit_all`).
 - Uninstall cleanup (`WORKLOG_KEEP_DATA` keeps the data).

@@ -1,0 +1,515 @@
+/**
+ * Work Log — wp-admin Settings screen.
+ *
+ * Same look as the Attend Tech admin screens (cards, setting tiles,
+ * switches, chips). Scoped to .wl-admin so core screens keep their look.
+ * Native CSS nesting.
+ */
+
+/* ------------------------------------------------------------------
+ * Tokens + form controls
+ * ------------------------------------------------------------------ */
+.wl-admin {
+    --wla-primary: #064403;
+    --wla-primary-2: #539420;
+    --wla-primary-soft: #E4F1DC;
+    --wla-surface: #FFFFFF;
+    --wla-subtle: #FBFCF9;
+    --wla-hover: #F4F7EF;
+    --wla-highlight: #EFF3E7;
+    --wla-border: #E4E9DC;
+    --wla-border-strong: #CFD8C3;
+    --wla-text: #131313;
+    --wla-muted: #6B7566;
+    --wla-danger: #C4453B;
+    --wla-danger-soft: #FBEAE8;
+    --wla-warning: #7A6B00;
+    --wla-warning-soft: #FCF7CF;
+    --wla-radius: 12px;
+    --wla-radius-sm: 8px;
+    --wla-shadow: 0 1px 2px rgba(19, 19, 19, 0.04), 0 4px 16px rgba(19, 19, 19, 0.04);
+    --wla-focus: 0 0 0 3px rgba(83, 148, 32, 0.25);
+
+    color: var(--wla-text);
+
+    &.wrap {
+        margin-top: 20px;
+    }
+
+    & *,
+    & *::before,
+    & *::after {
+        box-sizing: border-box;
+    }
+
+    & [hidden] {
+        display: none !important;
+    }
+
+    & .wp-header-end {
+        display: none;
+    }
+
+    & input[type="number"],
+    & input[type="text"] {
+        min-height: 38px;
+        padding: 0 12px;
+        border: 1px solid var(--wla-border-strong);
+        border-radius: var(--wla-radius-sm);
+        background-color: var(--wla-surface);
+        box-shadow: none;
+        font-size: 13.5px;
+        color: var(--wla-text);
+        transition: border-color 0.15s, box-shadow 0.15s;
+
+        &:hover {
+            border-color: var(--wla-primary-2);
+        }
+
+        &:focus {
+            border-color: var(--wla-primary-2);
+            box-shadow: var(--wla-focus);
+            outline: none;
+        }
+    }
+
+    /* Buttons */
+    & .wl-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 38px;
+        padding: 0 16px;
+        border: 1px solid var(--wla-border-strong);
+        border-radius: var(--wla-radius-sm);
+        background: var(--wla-surface);
+        color: var(--wla-text);
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+
+        &:hover {
+            background: var(--wla-hover);
+            border-color: var(--wla-primary-2);
+            color: var(--wla-text);
+        }
+
+        &:focus-visible {
+            outline: none;
+            box-shadow: var(--wla-focus);
+        }
+
+        & .dashicons {
+            width: 16px;
+            height: 16px;
+            font-size: 16px;
+        }
+    }
+
+    & .wl-btn--primary {
+        border-color: var(--wla-primary);
+        background: var(--wla-primary);
+        color: #fff;
+
+        &:hover {
+            border-color: var(--wla-primary-2);
+            background: var(--wla-primary-2);
+            color: #fff;
+        }
+    }
+
+    & .wl-btn--block {
+        width: 100%;
+    }
+}
+
+/* ------------------------------------------------------------------
+ * Page title
+ * ------------------------------------------------------------------ */
+.wl-admin__title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 20px;
+
+    & h1 {
+        margin: 0;
+        padding: 0;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    & p {
+        margin: 2px 0 0;
+        font-size: 13px;
+        color: var(--wla-muted);
+    }
+}
+
+/* ------------------------------------------------------------------
+ * Layout + cards
+ * ------------------------------------------------------------------ */
+.wl-admin__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 20px;
+    align-items: start;
+
+    @media (max-width: 1100px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.wl-admin__main,
+.wl-admin__side {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+.wl-admin__side {
+    position: sticky;
+    top: 52px;
+
+    @media (max-width: 1100px) {
+        position: static;
+    }
+}
+
+.wl-card {
+    background: var(--wla-surface);
+    border: 1px solid var(--wla-border);
+    border-radius: var(--wla-radius);
+    box-shadow: var(--wla-shadow);
+    overflow: hidden;
+}
+
+.wl-card__head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--wla-border);
+
+    & h2 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    & p {
+        margin: 2px 0 0;
+        font-size: 12.5px;
+        color: var(--wla-muted);
+    }
+}
+
+.wl-card__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--wla-primary-soft);
+    color: var(--wla-primary);
+
+    &.dashicons::before {
+        font-size: 18px;
+        line-height: 36px;
+    }
+}
+
+.wl-card__head-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.wl-card__body {
+    padding: 20px;
+}
+
+.wl-card__foot {
+    padding: 14px 20px;
+    border-top: 1px solid var(--wla-border);
+    background: var(--wla-subtle);
+
+    & p {
+        margin: 0;
+        font-size: 12.5px;
+        color: var(--wla-muted);
+    }
+}
+
+/* ------------------------------------------------------------------
+ * Setting tiles
+ * ------------------------------------------------------------------ */
+.wl-settings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+
+    @media (max-width: 1100px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.wl-setting {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    border: 1px solid var(--wla-border);
+    border-radius: var(--wla-radius-sm);
+    background: var(--wla-subtle);
+
+    &.wl-setting--wide {
+        grid-column: 1 / -1;
+    }
+}
+
+.wl-setting__label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.wl-setting__help {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--wla-muted);
+}
+
+/* Number with a unit on the right */
+.wl-input-group {
+    display: flex;
+    align-items: stretch;
+    max-width: 160px;
+
+    & input[type="number"] {
+        flex: 1;
+        min-width: 0;
+        border-radius: var(--wla-radius-sm) 0 0 var(--wla-radius-sm);
+    }
+
+    & span {
+        display: grid;
+        place-items: center;
+        padding: 0 12px;
+        border: 1px solid var(--wla-border-strong);
+        border-left: none;
+        border-radius: 0 var(--wla-radius-sm) var(--wla-radius-sm) 0;
+        background: var(--wla-highlight);
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--wla-muted);
+    }
+}
+
+/* Toggle switch */
+.wl-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+
+    /* Visually hidden. !important: wp-admin's forms.css gives disabled
+       checkboxes opacity .7, which would show the box behind the chip. */
+    & input[type="checkbox"] {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        clip-path: inset(50%);
+        overflow: hidden;
+        opacity: 0 !important;
+        pointer-events: none;
+    }
+}
+
+.wl-switch__track {
+    position: relative;
+    flex: none;
+    width: 40px;
+    height: 22px;
+    border-radius: 999px;
+    background: var(--wla-border-strong);
+    transition: background-color 0.2s;
+
+    &::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        transition: transform 0.2s;
+    }
+
+    .wl-switch input:checked + & {
+        background: var(--wla-primary-2);
+
+        &::after {
+            transform: translateX(18px);
+        }
+    }
+
+    .wl-switch input:focus-visible + & {
+        box-shadow: var(--wla-focus);
+    }
+}
+
+/* Role chips (checkboxes) */
+.wl-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    & label {
+        position: relative;
+        margin: 0 !important;
+    }
+
+    /* Visually hidden. !important: wp-admin's forms.css gives disabled
+       checkboxes opacity .7, which would show the box behind the chip. */
+    & input[type="checkbox"] {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        clip-path: inset(50%);
+        overflow: hidden;
+        opacity: 0 !important;
+        pointer-events: none;
+    }
+
+    & input + span {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 7px 14px;
+        border: 1px solid var(--wla-border-strong);
+        border-radius: 999px;
+        background: var(--wla-surface);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+
+        &:hover {
+            border-color: var(--wla-primary-2);
+        }
+    }
+
+    & input:checked + span {
+        border-color: var(--wla-primary);
+        background: var(--wla-primary);
+        color: #fff;
+    }
+
+    & input:disabled + span {
+        cursor: default;
+        opacity: 0.75;
+    }
+
+    & input:focus-visible + span {
+        box-shadow: var(--wla-focus);
+    }
+
+    & .dashicons {
+        width: 14px;
+        height: 14px;
+        font-size: 14px;
+    }
+}
+
+/* Status pill (Attend Tech found / not found) */
+.wl-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--wla-primary-soft);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--wla-primary);
+
+    &::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    &.is-off {
+        background: var(--wla-warning-soft);
+        color: var(--wla-warning);
+    }
+}
+
+/* ------------------------------------------------------------------
+ * Sidebar
+ * ------------------------------------------------------------------ */
+.wl-stat {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 12.5px;
+    color: var(--wla-muted);
+
+    & b {
+        font-size: 20px;
+        color: var(--wla-text);
+    }
+}
+
+.wl-code {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 14px;
+
+    &:last-child {
+        margin-bottom: 0;
+    }
+
+    & span {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--wla-muted);
+    }
+
+    & code {
+        display: block;
+        padding: 8px 10px;
+        border: 1px dashed var(--wla-border-strong);
+        border-radius: var(--wla-radius-sm);
+        background: var(--wla-subtle);
+        font-size: 12.5px;
+        color: var(--wla-primary);
+        user-select: all;
+    }
+}
