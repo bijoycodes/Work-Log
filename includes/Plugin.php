@@ -37,6 +37,7 @@ class Plugin {
     private function init_hooks() {
         // Plugin action links: no settings screen, show the shortcodes instead.
         add_filter( 'plugin_action_links_' . plugin_basename( WORKLOG_PLUGIN_FILE ), [ $this, 'action_links' ] );
+        add_filter( 'plugin_row_meta', [ $this, 'row_meta' ], 10, 2 );
 
         // A deleted user's entries go with them.
         add_action( 'deleted_user', [ $this, 'delete_user_entries' ] );
@@ -55,13 +56,17 @@ class Plugin {
         Admin\Settings::instance();
     }
 
-    /**
-     * Show the two shortcodes next to "Deactivate" on the Plugins screen.
-     */
+    /** "Settings" before "Deactivate" on the Plugins screen. */
     public function action_links( $links ) {
         array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=' . Admin\Settings::PAGE ) ) . '">' . esc_html__( 'Settings', 'worklog' ) . '</a>' );
-        $links[] = '<code>[worklog_my_log]</code>';
-        $links[] = '<code>[worklog_all_logs]</code>';
         return $links;
+    }
+
+    /** "Shortcodes: [worklog_my_log] [worklog_all_logs]" under the description. */
+    public function row_meta( $meta, $file ) {
+        if ( $file === plugin_basename( WORKLOG_PLUGIN_FILE ) ) {
+            $meta[] = esc_html__( 'Shortcodes:', 'worklog' ) . ' <code>[worklog_my_log]</code> <code>[worklog_all_logs]</code>';
+        }
+        return $meta;
     }
 }
