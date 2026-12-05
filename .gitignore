@@ -1,0 +1,93 @@
+# =====================================
+# Composer
+# =====================================
+# vendor/ is committed on purpose: the plugin must work when copied
+# straight into wp-content/plugins (no `composer install` on the site).
+# /vendor/
+
+# =====================================
+# Logs
+# =====================================
+*.log
+/error.log
+
+# =====================================
+# Environment and secrets
+# =====================================
+.env
+.env.*
+!.env.example
+
+# =====================================
+# Local tooling / previews
+# =====================================
+/.claude/
+/_preview/
+/dist/
+*.zip
+
+# =====================================
+# macOS
+# =====================================
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# =====================================
+# Windows
+# =====================================
+Thumbs.db
+Thumbs.db:encryptable
+Desktop.ini
+$RECYCLE.BIN/
+
+# =====================================
+# Linux
+# =====================================
+*~
+.fuse_hidden*
+
+# =====================================
+# IDEs and editors
+# =====================================
+.idea/
+.vscode/
+*.sublime-workspace
+*.sublime-project
+
+# =====================================
+# Temporary files
+# =====================================
+*.tmp
+*.temp
+*.swp
+*.swo
+*.bak
+*.orig
+*.old
+
+# =====================================
+# Testing and coverage
+# =====================================
+.phpunit.cache/
+.phpunit.result.cache
+/coverage/
+/build/
+
+# =====================================
+# Local development
+# =====================================
+/node_modules/
+/.Docker/
+/docker-compose.override.yml
+/.phpunit-watcher.yml
+
+# =====================================
+# Debugging
+# =====================================
+debug.log
+npm-debug.log*
+yarn-debug.log*

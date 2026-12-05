@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Work Log — All Work Logs</title>
+    <!-- Preview only: in WordPress, Poppins is already loaded by Elementor -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="vendor/flatpickr.css"> <!-- from the theme (flatpickr-style) -->
+    <link rel="stylesheet" href="variables.css">
+    <link rel="stylesheet" href="worklog.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+        <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+        <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+        <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+        <symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+    </defs>
+</svg>
+
+<div class="wl-preview">
+
+    <nav class="wl-demo-nav">
+        <a href="index.html">Page 1 · My Work Log (employee)</a>
+        <a href="all-users.html" aria-current="page">Page 2 · All Work Logs (admin)</a>
+        <button type="button" class="wl-demo-nav__reset" data-wl-reset>Reset demo data</button>
+    </nav>
+
+    <!--
+        [worklog_all_logs]
+        JS: js/all-logs.js — looks for [data-wl="all-logs"] and the data-ref="…" elements inside.
+    -->
+    <div class="wl-app" data-wl="all-logs" data-view="list">
+
+        <header class="wl-head">
+            <div>
+                <h1 class="wl-head__title">All Work Logs</h1>
+                <p class="wl-head__subtitle">Pick a person to see their work history.</p>
+            </div>
+        </header>
+
+        <div class="wl-split">
+
+            <!-- Left: people (filled by JS) -->
+            <aside class="wl-card wl-people">
+                <div class="wl-people__search">
+                    <div class="wl-input-icon"><svg><use href="#i-search"/></svg><input class="wl-input" data-ref="search" type="search" placeholder="Search people…"></div>
+                </div>
+                <div class="wl-people__title" data-ref="peopleTitle">Hours</div>
+                <ul class="wl-people__list" role="listbox" aria-label="People" data-ref="people"></ul>
+            </aside>
+
+            <!-- Right: selected person -->
+            <section class="wl-panel">
+                <div class="wl-panel__head">
+                    <div class="wl-profile wl-profile--lg">
+                        <span class="wl-profile__avatar" data-ref="avatar"></span>
+                        <div><div class="wl-profile__name" data-ref="name"></div><div class="wl-profile__meta" data-ref="team"></div></div>
+                    </div>
+                    <div class="wl-panel__tools">
+                        <div class="wl-tabs" role="radiogroup" aria-label="View">
+                            <label class="wl-tabs__item"><input type="radio" name="wl-view" value="list" checked><svg><use href="#i-list"/></svg> List</label>
+                            <label class="wl-tabs__item"><input type="radio" name="wl-view" value="calendar"><svg><use href="#i-calendar"/></svg> Calendar</label>
+                        </div>
+                        <div class="wl-range" data-ref="range">
+                            <select class="wl-select" data-range="mode" aria-label="Period">
+                                <option value="month" selected>Month</option>
+                                <option value="week">Week</option>
+                                <option value="custom">Custom</option>
+                            </select>
+                            <div class="wl-range__nav">
+                                <button type="button" class="wl-btn wl-btn--icon" data-range="prev" aria-label="Previous"><svg><use href="#i-left"/></svg></button>
+                                <input type="text" class="wl-input wl-daterange" data-range="input" readonly data-locked="true" placeholder="Select date range" aria-label="Date range">
+                                <button type="button" class="wl-btn wl-btn--icon" data-range="next" aria-label="Next"><svg><use href="#i-right"/></svg></button>
+                            </div>
+                        </div>
+                        <button type="button" class="wl-btn wl-btn--secondary" data-ref="export"><svg><use href="#i-download"/></svg> Export CSV</button>
+                    </div>
+                </div>
+
+                <div class="wl-stats">
+                    <div class="wl-stat wl-stat--featured"><div class="wl-stat__label">Total hours</div><div class="wl-stat__value" data-ref="statTotal">0 h</div></div>
+                    <div class="wl-stat"><div class="wl-stat__label">Days logged</div><div class="wl-stat__value" data-ref="statDays">0</div></div>
+                    <div class="wl-stat"><div class="wl-stat__label">Average per day</div><div class="wl-stat__value" data-ref="statAvg">0 h</div></div>
+                </div>
+
+                <!-- ========== LIST VIEW: every day of the month ========== -->
+                <div class="wl-view" data-view="list">
+                    <div class="wl-card">
+                        <table class="wl-table">
+                            <thead>
+                                <tr><th style="width:130px">Date</th><th>Tasks</th><th class="wl-num" style="width:100px">Total</th></tr>
+                            </thead>
+                            <tbody data-ref="days"></tbody>
+                            <tfoot>
+                                <tr><td>Total</td><td></td><td class="wl-num" data-ref="listTotal">0 h</td></tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ========== CALENDAR VIEW: month + clicked day ========== -->
+                <div class="wl-view" data-view="calendar">
+                    <!-- One calendar card per month, two per row (filled by JS) -->
+                    <div class="wl-calendars" data-ref="calendar"></div>
+                    <div class="wl-legend">
+                        <span><i style="background:var(--wl-status-success-bg)"></i>8 h or more</span>
+                        <span><i style="background:var(--wl-status-warning-bg)"></i>Less than 8 h</span>
+                        <span><i style="background:var(--wl-status-danger-bg)"></i>Not logged</span>
+                        <span><i style="background:var(--wl-status-neutral-bg)"></i>Weekend</span>
+                        <span>Hover a day to see its tasks · click to show them below</span>
+                    </div>
+
+                    <div class="wl-card">
+                        <div class="wl-card__header">
+                            <div>
+                                <div class="wl-card__title" data-ref="detailTitle">Pick a day</div>
+                                <div class="wl-card__subtitle" data-ref="detailSubtitle"></div>
+                            </div>
+                        </div>
+                        <div data-ref="detail"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script src="vendor/flatpickr.js"></script> <!-- from the theme (flatpickr-script) -->
+<script src="js/common.js"></script>
+<script src="js/all-logs.js"></script>
+</body>
+</html>

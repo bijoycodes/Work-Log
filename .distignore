@@ -1,0 +1,17 @@
+# Files left out of the release zip / WordPress.org SVN
+# (wp dist-archive . and 10up/action-wordpress-plugin-deploy read this file).
+/.git
+/.github
+/.claude
+/.gitignore
+/.distignore
+/.editorconfig
+/_preview
+/design
+/docs
+/node_modules
+/tests
+/README.md
+/CHANGELOG.md
+*.log
+.DS_Store

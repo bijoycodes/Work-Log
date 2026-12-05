@@ -1,0 +1,1116 @@
+/**
+ * Work Log — front-end screens
+ *
+ * [worklog_my_log] and [worklog_all_logs] (and their Elementor widgets).
+ * Uses only --wl-* tokens (variables.css) and .wl- classes.
+ *
+ * Everything is nested under .wl-app so theme styles for button, input,
+ * table, label … (Hello Elementor's reset) don't leak in.
+ * Native CSS nesting: modifiers are written as &.wl-x--y, never &--y.
+ * Parts that live outside .wl-app (toast, keyframes, view switching) are at the end.
+ */
+
+.wl-app {
+    font-family: var(--wl-font-family);
+    color: var(--wl-color-text);
+    font-size: var(--wl-font-size-base);
+    line-height: var(--wl-line-height-body);
+    display: flex;
+    flex-direction: column;
+    gap: var(--wl-space-8);
+    text-align: left;
+
+    & *, & *::before, & *::after { box-sizing: border-box; }
+    & :is(h1, h2, h3, p) { margin: 0; padding: 0; color: inherit; font-family: inherit; }
+    & svg { fill: none; }
+    & label { display: revert; line-height: inherit; vertical-align: baseline; }
+
+    /* ------------------------------------------------------------------
+     * Page head
+     * ------------------------------------------------------------------ */
+    & .wl-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--wl-space-7);
+        flex-wrap: wrap;
+    }
+
+    & .wl-head__title {
+        font-size: var(--wl-font-size-title);
+        font-weight: 700;
+        line-height: 1.25;
+        color: var(--wl-color-text);
+    }
+
+    & .wl-head__subtitle {
+        font-size: var(--wl-font-size-control);
+        color: var(--wl-color-text-muted);
+    }
+
+    & .wl-head__tools {
+        display: flex;
+        align-items: center;
+        gap: var(--wl-space-4);
+        flex-wrap: wrap;
+    }
+
+    /* ------------------------------------------------------------------
+     * Day navigation  ‹  Sat, 5 Dec 2026  ›
+     * ------------------------------------------------------------------ */
+    & .wl-daynav {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--wl-space-2);
+        padding: var(--wl-space-1);
+        background: var(--wl-color-surface);
+        border: 1px solid var(--wl-color-border);
+        border-radius: var(--wl-radius-lg);
+    }
+
+    & .wl-daynav__label {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--wl-space-3);
+        min-width: 170px;
+        padding: 0 var(--wl-space-4);
+        font-size: var(--wl-font-size-control);
+        font-weight: 600;
+
+        & svg { width: 15px; height: 15px; color: var(--wl-color-text-muted); }
+    }
+
+    /* ------------------------------------------------------------------
+     * Buttons
+     * ------------------------------------------------------------------ */
+    & .wl-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--wl-space-3);
+        margin: 0;
+        font-family: inherit;
+        line-height: 1.4;
+        text-decoration: none;
+        text-transform: none;
+        letter-spacing: normal;
+        box-shadow: none;
+        cursor: pointer;
+        white-space: nowrap;
+        user-select: none;
+        transition: background var(--wl-transition-fast), color var(--wl-transition-fast), border-color var(--wl-transition-fast);
+
+        & svg { width: 16px; height: 16px; flex-shrink: 0; }
+        &:focus-visible { outline: none; box-shadow: var(--wl-focus-ring); }
+        &:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        &.wl-btn--primary {
+            padding: var(--wl-button-padding);
+            border: 0;
+            border-radius: var(--wl-radius-lg);
+            background: var(--wl-color-primary);
+            color: var(--wl-color-white);
+            font-size: var(--wl-font-size-base);
+            font-weight: 600;
+
+            &:is(:hover, :focus) { background: var(--wl-color-primary-hover); color: var(--wl-color-white); }
+        }
+
+        &.wl-btn--secondary {
+            padding: 9px 16px;
+            border: 1px solid var(--wl-color-border);
+            border-radius: var(--wl-radius-md);
+            background: var(--wl-color-surface);
+            color: var(--wl-color-primary);
+            font-size: var(--wl-font-size-control);
+            font-weight: 500;
+
+            &:is(:hover, :focus) { background: var(--wl-color-surface); color: var(--wl-color-primary); border-color: var(--wl-color-primary-hover); }
+        }
+
+        &.wl-btn--icon {
+            width: var(--wl-icon-button-size);
+            height: var(--wl-icon-button-size);
+            padding: 0;
+            border: 1px solid var(--wl-color-border);
+            border-radius: var(--wl-radius-sm);
+            background: var(--wl-color-surface);
+            color: var(--wl-color-text-muted);
+
+            & svg { width: 14px; height: 14px; }
+            &:is(:hover, :focus) { background: var(--wl-color-surface); color: var(--wl-color-primary); border-color: var(--wl-color-primary-hover); }
+            &[data-tone="danger"]:is(:hover, :focus) { color: var(--wl-color-danger); border-color: var(--wl-color-danger); }
+        }
+
+        /* Inside .wl-daynav: borderless */
+        .wl-daynav &.wl-btn--icon:not(:hover) { border-color: transparent; }
+    }
+
+    /* ------------------------------------------------------------------
+     * Inputs
+     * ------------------------------------------------------------------ */
+    & :is(.wl-input, .wl-select) {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        margin: 0;
+        padding: var(--wl-control-padding);
+        background-color: var(--wl-color-surface);
+        border: 1px solid var(--wl-color-border);
+        border-radius: var(--wl-radius-control);
+        box-shadow: none;
+        font-family: inherit;
+        font-size: var(--wl-font-size-control);
+        font-weight: 500;
+        line-height: 1.4;
+        color: var(--wl-color-text);
+        transition: border-color var(--wl-transition-fast);
+
+        &::placeholder { color: var(--wl-color-text-muted); font-weight: 400; opacity: 1; }
+        &:focus { outline: none; border-color: var(--wl-color-primary); }
+        &:focus-visible { box-shadow: var(--wl-focus-ring); }
+    }
+
+    & .wl-select {
+        width: auto;
+        appearance: none;
+        padding-right: 35px;
+        background: var(--wl-color-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7566' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 16px;
+        cursor: pointer;
+    }
+
+    & .wl-input-icon {
+        position: relative;
+
+        & svg {
+            position: absolute;
+            top: 50%;
+            left: 12px;
+            width: 15px;
+            height: 15px;
+            transform: translateY(-50%);
+            color: var(--wl-color-text-muted);
+            pointer-events: none;
+        }
+
+        & .wl-input { padding-left: 34px; }
+    }
+
+    /* Hours locked while it is worked out from the times */
+    & .wl-input[readonly]:not(.wl-daterange, .flatpickr-input) {
+        background-color: var(--wl-surface-highlight);
+        color: var(--wl-color-primary);
+        font-weight: 700;
+        cursor: default;
+    }
+
+    /* flatpickr time fields (readonly alt inputs) look like normal inputs */
+    & .wl-add .flatpickr-input[readonly] { background-color: var(--wl-color-surface); cursor: pointer; }
+
+    /* ------------------------------------------------------------------
+     * Card
+     * ------------------------------------------------------------------ */
+    & .wl-card {
+        background: var(--wl-color-surface);
+        border: 1px solid var(--wl-color-border);
+        border-radius: var(--wl-radius-card);
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    & .wl-card__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--wl-space-5);
+        flex-wrap: wrap;
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--wl-color-border);
+    }
+
+    & .wl-card__title {
+        font-size: var(--wl-font-size-card-title);
+        font-weight: 700;
+    }
+
+    & .wl-card__subtitle {
+        font-size: var(--wl-font-size-caption);
+        color: var(--wl-color-text-muted);
+    }
+
+    /* ------------------------------------------------------------------
+     * Add / edit row:  [ Task ] [ Start ] [ End ] [ Hours ] [ Add ]
+     * ------------------------------------------------------------------ */
+    & .wl-add {
+        display: grid;
+        grid-template-columns: minmax(200px, 1fr) 130px 130px 110px auto;
+        gap: var(--wl-space-4);
+        align-items: end;
+        margin: 0;
+        padding: 18px 20px;
+
+        @media (max-width: 900px) {
+            grid-template-columns: 1fr 1fr 1fr;
+            & .wl-field:first-child, & .wl-add__buttons { grid-column: 1 / -1; }
+        }
+
+        @media (max-width: 480px) {
+            grid-template-columns: 1fr 1fr;
+            & .wl-field:nth-child(4) { grid-column: 1 / -1; }
+        }
+
+        /* Edit mode */
+        &[data-editing] {
+            background: var(--wl-surface-highlight);
+            & .wl-field:first-child .wl-label::after { content: " (editing)"; color: var(--wl-color-primary-hover); font-weight: 500; }
+        }
+
+        & + .wl-table { border-top: 1px solid var(--wl-color-border); }
+    }
+
+    /* All Work Logs (admins): Date first */
+    & .wl-add.wl-add--admin {
+        grid-template-columns: 150px minmax(180px, 1fr) 120px 120px 100px auto;
+
+        @media (max-width: 1100px) {
+            grid-template-columns: 1fr 1fr 1fr;
+            & .wl-field:nth-child(2), & .wl-add__buttons { grid-column: 1 / -1; }
+        }
+
+        @media (max-width: 480px) {
+            grid-template-columns: 1fr 1fr;
+            & .wl-field:first-child, & .wl-field:nth-child(5) { grid-column: 1 / -1; }
+        }
+
+        /* The editing marker goes on the Task label here */
+        &[data-editing] .wl-field:first-child .wl-label::after { content: none; }
+        &[data-editing] .wl-field:nth-child(2) .wl-label::after { content: " (editing)"; color: var(--wl-color-primary-hover); font-weight: 500; }
+        & .wl-input:disabled { background-color: var(--wl-surface-subtle); color: var(--wl-color-text-muted); cursor: not-allowed; }
+    }
+
+    /* Task rows with edit / delete (All Work Logs, admins) */
+    & .wl-tasks li.wl-task--editable { align-items: center; }
+    & .wl-tasks .wl-row-actions { flex-shrink: 0; }
+    & .wl-tasks li[data-editing] { background: var(--wl-surface-highlight); border-radius: var(--wl-radius-sm); }
+    & .wl-day-add { margin-top: var(--wl-space-2); }
+
+    & .wl-add__buttons {
+        display: flex;
+        gap: var(--wl-space-3);
+        & .wl-btn { flex: 1; }
+    }
+
+    & .wl-field {
+        display: flex;
+        flex-direction: column;
+        gap: var(--wl-space-2);
+        min-width: 0;
+    }
+
+    & .wl-label {
+        display: block;
+        margin: 0;
+        font-size: var(--wl-font-size-sm);
+        font-weight: 600;
+        line-height: 1.4;
+        color: var(--wl-color-text);
+
+        & em { color: var(--wl-color-danger); font-style: normal; }
+        & span:not(.wl-auto) { font-weight: 400; color: var(--wl-color-text-muted); }
+    }
+
+    /* "auto" tag next to Hours when it comes from the times */
+    & .wl-auto {
+        margin-left: var(--wl-space-1);
+        padding: 1px 7px;
+        border-radius: var(--wl-radius-pill);
+        background: var(--wl-status-success-bg);
+        color: var(--wl-status-success-text);
+        font-size: var(--wl-font-size-caption);
+        font-weight: 600;
+    }
+
+    /* Day older than "Editable days" */
+    & .wl-locked {
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--wl-color-border);
+        background: var(--wl-status-neutral-bg);
+        color: var(--wl-status-neutral-text);
+        font-size: var(--wl-font-size-control);
+        font-weight: 500;
+    }
+
+    & .wl-error {
+        grid-column: 1 / -1;
+        margin-top: calc(var(--wl-space-2) * -1);
+        font-size: var(--wl-font-size-sm);
+        font-weight: 500;
+        color: var(--wl-color-danger);
+    }
+
+    /* ------------------------------------------------------------------
+     * Table
+     * ------------------------------------------------------------------ */
+    & .wl-table {
+        width: 100%;
+        margin: 0;
+        border: 0;
+        border-collapse: collapse;
+        font-size: inherit;
+
+        & :is(th, td) {
+            padding: var(--wl-cell-padding);
+            border: 0;
+            border-bottom: 1px solid var(--wl-color-border);
+            background: transparent;
+            line-height: var(--wl-line-height-body);
+            vertical-align: middle;
+        }
+
+        & th {
+            background: var(--wl-surface-subtle);
+            font-size: var(--wl-font-size-th);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: var(--wl-letter-spacing-caps);
+            color: var(--wl-color-text-muted);
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        & tbody tr {
+            background: transparent;
+            transition: background var(--wl-transition-fast);
+            &:hover { background: var(--wl-surface-hover); }
+            &:last-child td { border-bottom: 0; }
+            &[data-editing] { background: var(--wl-surface-highlight); }
+            &[data-row-state="missing"] { background: var(--wl-color-danger-bg); }
+            &[data-row-state="weekend"] { color: var(--wl-color-text-muted); background: var(--wl-surface-subtle); }
+            &[data-row-state="holiday"] { color: var(--wl-status-blue-text); background: var(--wl-status-blue-bg); }
+        }
+
+        & tfoot td {
+            background: var(--wl-surface-highlight);
+            color: var(--wl-color-primary);
+            font-weight: 700;
+            font-size: var(--wl-font-size-lg);
+            border-top: 1px solid var(--wl-color-border);
+            border-bottom: 0;
+        }
+
+        & .wl-num { text-align: right; font-weight: 700; white-space: nowrap; }
+        & .wl-idx { width: 44px; color: var(--wl-color-text-muted); }
+        & .wl-actions { width: 90px; }
+
+        @media (max-width: 640px) {
+            & :is(th, td) { padding: 10px 10px; }
+            & .wl-idx { display: none; }
+        }
+    }
+
+    & .wl-row-actions {
+        display: flex;
+        gap: var(--wl-space-2);
+        justify-content: flex-end;
+    }
+
+    /* Time text in tables / popovers */
+    & .wl-time-range {
+        font-size: var(--wl-font-size-control);
+        color: var(--wl-color-text-muted);
+        white-space: nowrap;
+    }
+
+    /* Day rows on the all-logs history: tasks listed in one cell */
+    & .wl-day {
+        white-space: nowrap;
+
+        & b { display: block; font-weight: 600; line-height: 1.3; }
+        & span { font-size: var(--wl-font-size-caption); color: var(--wl-color-text-muted); }
+    }
+
+    & .wl-tasks {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--wl-space-1);
+
+        & li {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--wl-space-7);
+            max-width: 560px;
+            margin: 0;
+        }
+
+        & li > span:last-child, & .wl-tasks__hours { color: var(--wl-color-text-muted); font-weight: 600; white-space: nowrap; }
+        & .wl-tasks__hours { margin-left: auto; }
+    }
+
+    & :is(.wl-tasks li, .wl-calendar__details-row) small {
+        display: block;
+        font-size: var(--wl-font-size-caption);
+        color: var(--wl-color-text-muted);
+        line-height: 1.3;
+    }
+
+    & .wl-missing {
+        color: var(--wl-color-danger);
+        font-weight: 600;
+        font-size: var(--wl-font-size-control);
+    }
+
+    & .wl-detail__hint {
+        padding: var(--wl-space-8);
+        text-align: center;
+        font-size: var(--wl-font-size-control);
+        color: var(--wl-color-text-muted);
+    }
+
+    /* ------------------------------------------------------------------
+     * Stats row
+     * ------------------------------------------------------------------ */
+    & .wl-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--wl-space-5);
+
+        @media (max-width: 560px) { grid-template-columns: 1fr; }
+    }
+
+    & .wl-stat {
+        padding: 14px 18px;
+        background: var(--wl-color-surface);
+        border: 1px solid var(--wl-color-border);
+        border-radius: var(--wl-radius-card);
+
+        &.wl-stat--featured {
+            background: var(--wl-gradient-featured);
+            border-color: transparent;
+            color: var(--wl-color-white);
+            & .wl-stat__label { color: var(--wl-featured-text-muted); }
+        }
+    }
+
+    & .wl-stat__label {
+        font-size: var(--wl-font-size-xs);
+        color: var(--wl-color-text-muted);
+    }
+
+    & .wl-stat__value {
+        font-size: var(--wl-font-size-kpi);
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    /* ------------------------------------------------------------------
+     * Profile (avatar + name)
+     * ------------------------------------------------------------------ */
+    & .wl-profile {
+        display: flex;
+        align-items: center;
+        gap: var(--wl-space-4);
+        min-width: 0;
+    }
+
+    & .wl-profile__avatar {
+        width: var(--wl-avatar-size);
+        height: var(--wl-avatar-size);
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: var(--wl-radius-round);
+        background: var(--wl-surface-highlight);
+        color: var(--wl-color-primary);
+        font-size: var(--wl-font-size-sm);
+        font-weight: 700;
+
+        /* Photo on top of the initials */
+        position: relative;
+        overflow: hidden;
+
+        .wl-profile--lg & { width: 46px; height: 46px; font-size: var(--wl-font-size-lg); }
+
+        & img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            margin: 0;
+            border: 0;
+            border-radius: inherit;
+            object-fit: cover;
+            background: var(--wl-color-surface);
+        }
+    }
+
+    & .wl-profile__name {
+        font-size: var(--wl-font-size-control);
+        font-weight: 600;
+        line-height: 1.3;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        .wl-profile--lg & { font-size: var(--wl-font-size-section); }
+    }
+
+    & .wl-profile__meta {
+        font-size: var(--wl-font-size-caption);
+        color: var(--wl-color-text-muted);
+        line-height: 1.3;
+    }
+
+    /* ------------------------------------------------------------------
+     * All logs: people list (left) + history panel (right)
+     * ------------------------------------------------------------------ */
+    & .wl-split {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: var(--wl-space-8);
+        align-items: start;
+
+        @media (max-width: 900px) { grid-template-columns: 1fr; }
+    }
+
+    & .wl-people {
+        position: sticky;
+        top: 20px;
+
+        @media (max-width: 900px) { position: static; }
+    }
+
+    & .wl-people__search { padding: var(--wl-space-5); border-bottom: 1px solid var(--wl-color-border); }
+
+    & .wl-people__title {
+        padding: var(--wl-space-4) var(--wl-space-5) 0;
+        font-size: var(--wl-font-size-th);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: var(--wl-letter-spacing-caps);
+        color: var(--wl-color-text-muted);
+    }
+
+    & .wl-people__list {
+        list-style: none;
+        margin: 0;
+        padding: var(--wl-space-2);
+        max-height: 560px;
+        overflow-y: auto;
+
+        @media (max-width: 900px) { max-height: 300px; }
+    }
+
+    & .wl-person {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--wl-space-4);
+        margin: 0;
+        padding: var(--wl-space-3) var(--wl-space-4);
+        border-radius: var(--wl-radius-md);
+        cursor: pointer;
+        transition: background var(--wl-transition-fast);
+
+        &:hover { background: var(--wl-surface-hover); }
+        &:focus-visible { outline: none; box-shadow: var(--wl-focus-ring); }
+
+        &[aria-selected="true"] {
+            background: var(--wl-color-primary);
+            color: var(--wl-color-white);
+
+            & .wl-profile__avatar { background: var(--wl-featured-badge-bg); color: var(--wl-color-white); }
+            & .wl-profile__meta { color: var(--wl-featured-text-muted); }
+            & .wl-person__hours { background: var(--wl-featured-badge-bg); color: var(--wl-color-white); }
+        }
+    }
+
+    & .wl-person__hours {
+        flex-shrink: 0;
+        padding: 2px 8px;
+        border-radius: var(--wl-radius-pill);
+        background: var(--wl-surface-highlight);
+        color: var(--wl-color-primary);
+        font-size: var(--wl-font-size-xs);
+        font-weight: 700;
+
+        &[data-empty] { background: var(--wl-color-danger-bg); color: var(--wl-color-danger); }
+    }
+
+    & .wl-panel {
+        display: flex;
+        flex-direction: column;
+        gap: var(--wl-space-7);
+        min-width: 0;
+    }
+
+    & .wl-panel__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--wl-space-5);
+        flex-wrap: wrap;
+    }
+
+    & .wl-panel__tools {
+        display: flex;
+        align-items: center;
+        gap: var(--wl-space-4);
+        flex-wrap: wrap;
+    }
+
+    /* ------------------------------------------------------------------
+     * Empty / message states
+     * ------------------------------------------------------------------ */
+    & .wl-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: var(--wl-space-2);
+        padding: 34px 20px;
+        color: var(--wl-color-text-muted);
+
+        & > svg { width: 90px; height: auto; margin-bottom: var(--wl-space-3); }
+    }
+
+    & .wl-card > .wl-empty { border-top: 1px solid var(--wl-color-border); }
+
+    & .wl-empty__title {
+        font-size: var(--wl-font-size-section);
+        font-weight: 600;
+        color: var(--wl-color-text);
+    }
+
+    & .wl-empty__text { font-size: var(--wl-font-size-control); max-width: 320px; }
+
+    /* Shown instead of the app (not logged in / no permission) */
+    &.wl-app--notice .wl-empty {
+        gap: var(--wl-space-3);
+        & > svg { width: 34px; margin-bottom: 0; color: var(--wl-color-primary-hover); }
+        & .wl-btn { margin-top: var(--wl-space-3); }
+    }
+
+    & .screen-reader-text {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    /* ------------------------------------------------------------------
+     * Segmented tabs (List / Calendar)
+     * ------------------------------------------------------------------ */
+    & .wl-tabs {
+        display: inline-flex;
+        gap: var(--wl-space-1);
+        padding: var(--wl-space-1);
+        background: var(--wl-color-surface);
+        border: 1px solid var(--wl-color-border);
+        border-radius: var(--wl-radius-lg);
+    }
+
+    & .wl-tabs__item {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: var(--wl-space-2);
+        height: var(--wl-control-height);
+        margin: 0;
+        padding: 8px 14px;
+        border-radius: var(--wl-radius-md);
+        font-size: var(--wl-font-size-control);
+        font-weight: 600;
+        line-height: 1;
+        color: var(--wl-color-text-muted);
+        cursor: pointer;
+        transition: background var(--wl-transition-fast), color var(--wl-transition-fast);
+
+        & input { position: absolute; opacity: 0; pointer-events: none; margin: 0; }
+        & svg { width: 15px; height: 15px; }
+
+        &:hover { color: var(--wl-color-primary); }
+        &:has(input:checked) { background: var(--wl-color-primary); color: var(--wl-color-white); }
+        &:has(input:focus-visible) { box-shadow: var(--wl-focus-ring); }
+    }
+
+    /* Only the chosen view is shown: .wl-app[data-view="list" | "calendar"] */
+    & .wl-view { display: none; }
+
+    &[data-view="list"] .wl-view[data-view="list"],
+    &[data-view="calendar"] .wl-view[data-view="calendar"] {
+        display: flex;
+        flex-direction: column;
+        gap: var(--wl-space-7);
+        animation: wl-fade 0.25s ease-out both;
+    }
+
+    /* Loading: data is being fetched */
+    &[data-loading] :is(.wl-card, .wl-calendars, .wl-stats) {
+        opacity: 0.55;
+        transition: opacity var(--wl-transition-fast);
+        pointer-events: none;
+    }
+
+    /* ------------------------------------------------------------------
+     * Period filter:  [ Month ▾ ]  ‹ [ 2026-12-01 to 2026-12-31 ] ›
+     * ------------------------------------------------------------------ */
+    & .wl-range {
+        display: flex;
+        align-items: center;
+        gap: var(--wl-space-3);
+        flex-wrap: wrap;
+    }
+
+    & .wl-range__nav {
+        display: flex;
+        align-items: center;
+        gap: var(--wl-space-2);
+    }
+
+    & .wl-input.wl-daterange {
+        width: 230px;
+        padding-left: 36px;
+        background: var(--wl-color-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7566' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E") no-repeat 12px center / 15px;
+        cursor: pointer;
+
+        &:hover { border-color: var(--wl-color-primary-hover); }
+
+        /* Month / Week: the arrows set the range, the field is read-only */
+        &[data-locked="true"] {
+            background-color: var(--wl-surface-subtle);
+            color: var(--wl-color-text-muted);
+            cursor: default;
+            &:hover { border-color: var(--wl-color-border); }
+        }
+
+        @media (max-width: 480px) { width: 190px; }
+    }
+
+    /* Title + period filter above the calendars */
+    & .wl-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--wl-space-5);
+        flex-wrap: wrap;
+    }
+
+    /* ==================================================================
+     * Calendar — same look as Attend Tech (.at-calendar) and the theme
+     * (.month-card): one card per month, two months in a row.
+     * ================================================================== */
+    & .wl-calendars {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--wl-space-7);
+
+        @media (max-width: 900px) { grid-template-columns: 1fr; }
+    }
+
+    & .wl-calendar {
+        container: wl-month / inline-size; /* (also a stacking context → raise the hovered card) */
+        position: relative;
+        background: var(--wl-color-surface);
+        border: 1px solid var(--wl-color-border);
+        border-radius: var(--wl-radius-xl);
+        transition: border-color var(--wl-transition-base);
+
+        &:hover { z-index: 2; border-color: var(--wl-color-primary-hover); }
+    }
+
+    & .wl-calendar__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 13px 16px;
+        border-bottom: 1px solid var(--wl-color-border);
+        background: linear-gradient(180deg, var(--wl-surface-subtle), var(--wl-color-surface));
+        border-radius: var(--wl-radius-xl) var(--wl-radius-xl) 0 0;
+    }
+
+    & .wl-calendar__month {
+        font-size: var(--wl-font-size-card-title);
+        font-weight: 800;
+    }
+
+    & .wl-calendar__sum {
+        font-size: var(--wl-font-size-xs);
+        font-weight: 600;
+        color: var(--wl-color-primary);
+    }
+
+    & :is(.wl-calendar__weekdays, .wl-calendar__days) {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: var(--wl-space-1);
+        padding: 0 var(--wl-space-5);
+    }
+
+    & .wl-calendar__weekdays {
+        padding-top: var(--wl-space-4);
+        padding-bottom: var(--wl-space-2);
+
+        & div {
+            font-size: var(--wl-font-size-micro);
+            font-weight: 700;
+            text-transform: uppercase;
+            text-align: center;
+            color: var(--wl-color-text-muted);
+        }
+    }
+
+    & .wl-calendar__days { padding-bottom: var(--wl-space-5); }
+
+    /*
+     * One day. The colors go through --wl-day-bg / --wl-day-color so a
+     * theme's button:hover background can't replace them.
+     */
+    & .wl-calendar__day {
+        --wl-day-bg: var(--wl-color-surface);
+        --wl-day-color: var(--wl-color-text);
+        --wl-day-border: var(--wl-color-border);
+
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: stretch;
+        width: auto;
+        min-height: 50px;
+        margin: 0;
+        padding: 4px 5px;
+        border: 1px solid var(--wl-day-border);
+        border-radius: var(--wl-radius-sm);
+        background: var(--wl-day-bg);
+        color: var(--wl-day-color);
+        font: inherit;
+        text-align: left;
+        text-transform: none;
+        white-space: normal;
+        outline: none;
+        cursor: default;
+        animation: wl-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-delay: calc(var(--i, 0) * 12ms);
+        transition: transform var(--wl-transition-fast), box-shadow var(--wl-transition-fast), border-color var(--wl-transition-fast);
+
+        &:is(:hover, :focus, :active) { background: var(--wl-day-bg); color: var(--wl-day-color); border-color: var(--wl-day-border); }
+
+        /* Position in the month (data-state from JS) */
+        &[data-state="pad"]    { --wl-day-border: transparent; --wl-day-bg: transparent; animation: none; }
+        &[data-state="out"]    { opacity: 0.35; }
+        &[data-state="future"] { opacity: 0.5; }
+
+        /* Status colors — same pairs as Attend Tech's present / incomplete / absent / weekend / holiday */
+        &[data-state="full"]    { --wl-day-bg: var(--wl-status-success-bg); --wl-day-color: var(--wl-status-success-text); --wl-day-border: transparent; }
+        &[data-state="low"]     { --wl-day-bg: var(--wl-status-warning-bg); --wl-day-color: var(--wl-status-warning-text); --wl-day-border: transparent; }
+        &[data-state="missing"] { --wl-day-bg: var(--wl-status-danger-bg);  --wl-day-color: var(--wl-status-danger-text);  --wl-day-border: transparent; }
+        &[data-state="weekend"] { --wl-day-bg: var(--wl-status-neutral-bg); --wl-day-color: var(--wl-status-neutral-text); --wl-day-border: transparent; }
+        &[data-state="holiday"] { --wl-day-bg: var(--wl-status-blue-bg);    --wl-day-color: var(--wl-status-blue-text);    --wl-day-border: transparent; }
+
+        /* Today: highlight + soft pulse */
+        &[data-today] {
+            --wl-day-border: var(--wl-color-primary);
+            animation: wl-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both, wl-pulse-ring 2.2s ease-out 0.6s infinite;
+            animation-delay: calc(var(--i, 0) * 12ms), 0.6s;
+        }
+        &[data-today][data-state="empty"] { --wl-day-bg: var(--wl-surface-highlight); }
+
+        /* Clicked day */
+        &[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--wl-color-primary); }
+
+        /* Clickable days lift on hover */
+        &:is(button):not(:disabled) {
+            cursor: pointer;
+
+            &:hover {
+                z-index: 10;
+                transform: translateY(-2px);
+                box-shadow: var(--wl-shadow-dropdown);
+            }
+        }
+
+        &:hover,
+        &:focus-visible {
+            z-index: 10;
+
+            & .wl-calendar__details {
+                opacity: 1;
+                visibility: visible;
+                transform: translateX(-50%) scale(1);
+            }
+        }
+
+        &:focus-visible { box-shadow: var(--wl-focus-ring); }
+    }
+
+    & .wl-calendar__date {
+        font-size: var(--wl-font-size-caption);
+        color: var(--wl-color-text-muted);
+        opacity: 0.4;
+        line-height: 1.2;
+
+        .wl-calendar__day:is([data-state="full"], [data-state="low"], [data-state="missing"], [data-state="weekend"], [data-state="holiday"]) > & {
+            color: inherit;
+            opacity: 0.7;
+        }
+    }
+
+    & .wl-calendar__value {
+        font-size: var(--wl-font-size-caption);
+        font-weight: 600;
+        line-height: 1.2;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        @media (max-width: 480px) { font-size: var(--wl-font-size-micro); }
+
+        /* Narrow month card: the color + legend say weekend / holiday / no log */
+        @container wl-month (max-width: 420px) {
+            font-size: var(--wl-font-size-micro);
+            .wl-calendar__day:is([data-state="weekend"], [data-state="holiday"], [data-state="missing"]) > & { visibility: hidden; }
+        }
+    }
+
+    /* Hover popover with the day's tasks (Attend Tech: .at-calendar__details) */
+    & .wl-calendar__details {
+        position: absolute;
+        bottom: calc(100% + 8px);
+        left: 50%;
+        z-index: 10;
+        width: max-content;
+        min-width: 170px;
+        max-width: 260px;
+        padding: 8px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        background: var(--wl-color-surface);
+        border: 1px solid var(--wl-color-primary);
+        border-radius: var(--wl-radius-md);
+        box-shadow: var(--wl-shadow-dropdown);
+        color: var(--wl-color-text);
+        font-size: var(--wl-font-size-sm);
+        font-weight: 500;
+        line-height: 1.45;
+        text-align: left;
+        white-space: normal;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateX(-50%) scale(0.5);
+        transform-origin: bottom center;
+        transition: var(--wl-transition-fast);
+
+        &::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -6px;
+            border: 6px solid transparent;
+            border-top-color: var(--wl-color-primary);
+        }
+
+        /* First two weeks: open below the day so it isn't cut off */
+        .wl-calendar__day:nth-child(-n+14) > & {
+            bottom: auto;
+            top: calc(100% + 8px);
+            transform-origin: top center;
+
+            &::after {
+                top: auto;
+                bottom: 100%;
+                border-top-color: transparent;
+                border-bottom-color: var(--wl-color-primary);
+            }
+        }
+
+        /* First / last column: keep it inside the calendar */
+        .wl-calendar__day:nth-child(7n+1) > & { left: 0; transform: scale(0.5); &::after { left: 20px; } }
+        .wl-calendar__day:nth-child(7n) > &   { left: auto; right: 0; transform: scale(0.5); &::after { left: auto; right: 14px; } }
+        .wl-calendar__day:is(:nth-child(7n+1), :nth-child(7n)):is(:hover, :focus-visible) > & { transform: scale(1); }
+    }
+
+    & .wl-calendar__details-title {
+        font-weight: 600;
+        color: var(--wl-color-primary);
+    }
+
+    & .wl-calendar__details-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--wl-space-5);
+        color: var(--wl-color-text-muted);
+
+        & b { flex-shrink: 0; font-weight: 600; color: var(--wl-color-text); }
+    }
+
+    /* Legend under the calendars */
+    & .wl-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--wl-space-3) var(--wl-space-7);
+        font-size: var(--wl-font-size-xs);
+        color: var(--wl-color-text-muted);
+
+        & span { display: inline-flex; align-items: center; gap: var(--wl-space-2); }
+        & i { width: 11px; height: 11px; border-radius: 3px; }
+    }
+
+    & [hidden] { display: none !important; }
+}
+
+/* ------------------------------------------------------------------
+ * Outside .wl-app
+ * ------------------------------------------------------------------ */
+
+/* Toast (appended to <body>) */
+.wl-toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 100000;
+    max-width: calc(100vw - 48px);
+    padding: 11px 16px;
+    border-radius: var(--wl-radius-lg);
+    background: var(--wl-color-primary);
+    color: var(--wl-color-white);
+    font-family: var(--wl-font-family);
+    font-size: var(--wl-font-size-control);
+    font-weight: 500;
+    line-height: 1.4;
+    box-shadow: var(--wl-shadow-dropdown);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity var(--wl-transition-fast), transform var(--wl-transition-fast);
+    pointer-events: none;
+
+    &[data-show] { opacity: 1; transform: none; }
+    &[data-tone="danger"] { background: var(--wl-color-danger); }
+}
+
+@keyframes wl-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+@keyframes wl-pop {
+    from { opacity: 0; transform: scale(0.92); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes wl-pulse-ring {
+    0%   { box-shadow: 0 0 0 0 rgba(83, 148, 32, 0.45); }
+    70%  { box-shadow: 0 0 0 6px rgba(83, 148, 32, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(83, 148, 32, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wl-app *, .wl-toast { animation: none !important; transition: none !important; }
+}

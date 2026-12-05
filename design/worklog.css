@@ -1,0 +1,1036 @@
+/**
+ * Work Log — front-end screens (simple)
+ * Uses only --wl-* tokens (variables.css) and .wl- classes.
+ * Native nesting: modifiers are written as compound selectors (&.wl-x--y).
+ */
+
+/* Preview page only (not part of the plugin) */
+body { margin: 0; background: var(--wl-color-bg); }
+.wl-preview { max-width: 1200px; margin: 0 auto; padding: 30px 24px 60px; }
+
+/* ------------------------------------------------------------------
+ * App root
+ * ------------------------------------------------------------------ */
+.wl-app {
+    font-family: var(--wl-font-family);
+    color: var(--wl-color-text);
+    font-size: var(--wl-font-size-base);
+    line-height: var(--wl-line-height-body);
+    display: flex;
+    flex-direction: column;
+    gap: var(--wl-space-8);
+
+    & *, & *::before, & *::after { box-sizing: border-box; }
+    & h1, & h2, & p { margin: 0; }
+}
+
+/* ------------------------------------------------------------------
+ * Page head
+ * ------------------------------------------------------------------ */
+.wl-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wl-space-7);
+    flex-wrap: wrap;
+}
+
+.wl-head__title {
+    font-size: var(--wl-font-size-title);
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.wl-head__subtitle {
+    font-size: var(--wl-font-size-control);
+    color: var(--wl-color-text-muted);
+}
+
+/* ------------------------------------------------------------------
+ * Day navigation  ‹  Sat, 5 Dec 2026  ›
+ * ------------------------------------------------------------------ */
+.wl-daynav {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wl-space-2);
+    padding: var(--wl-space-1);
+    background: var(--wl-color-surface);
+    border: 1px solid var(--wl-color-border);
+    border-radius: var(--wl-radius-lg);
+}
+
+.wl-daynav__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wl-space-3);
+    padding: 0 var(--wl-space-4);
+    min-width: 170px;
+    justify-content: center;
+    font-size: var(--wl-font-size-control);
+    font-weight: 600;
+
+    & svg { width: 15px; height: 15px; color: var(--wl-color-text-muted); }
+}
+
+/* ------------------------------------------------------------------
+ * Buttons
+ * ------------------------------------------------------------------ */
+.wl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--wl-space-3);
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background var(--wl-transition-fast), color var(--wl-transition-fast), border-color var(--wl-transition-fast);
+
+    & svg { width: 16px; height: 16px; flex-shrink: 0; }
+    &:focus-visible { outline: none; box-shadow: var(--wl-focus-ring); }
+
+    &.wl-btn--primary {
+        padding: var(--wl-button-padding);
+        border: 0;
+        border-radius: var(--wl-radius-lg);
+        background: var(--wl-color-primary);
+        color: var(--wl-color-white);
+        font-size: var(--wl-font-size-base);
+        font-weight: 600;
+
+        &:hover { background: var(--wl-color-primary-hover); }
+    }
+
+    &.wl-btn--secondary {
+        padding: 9px 16px;
+        border: 1px solid var(--wl-color-border);
+        border-radius: var(--wl-radius-md);
+        background: var(--wl-color-surface);
+        color: var(--wl-color-primary);
+        font-size: var(--wl-font-size-control);
+        font-weight: 500;
+
+        &:hover { border-color: var(--wl-color-primary-hover); }
+    }
+
+    &.wl-btn--icon {
+        width: var(--wl-icon-button-size);
+        height: var(--wl-icon-button-size);
+        padding: 0;
+        border: 1px solid var(--wl-color-border);
+        border-radius: var(--wl-radius-sm);
+        background: var(--wl-color-surface);
+        color: var(--wl-color-text-muted);
+
+        & svg { width: 14px; height: 14px; }
+        &:hover { color: var(--wl-color-primary); border-color: var(--wl-color-primary-hover); }
+        &[data-tone="danger"]:hover { color: var(--wl-color-danger); border-color: var(--wl-color-danger); }
+    }
+
+    /* Inside .wl-daynav: borderless */
+    .wl-daynav &.wl-btn--icon { border-color: transparent; }
+}
+
+/* ------------------------------------------------------------------
+ * Inputs
+ * ------------------------------------------------------------------ */
+.wl-input,
+.wl-select {
+    width: 100%;
+    padding: var(--wl-control-padding);
+    background: var(--wl-color-surface);
+    border: 1px solid var(--wl-color-border);
+    border-radius: var(--wl-radius-control);
+    font-family: inherit;
+    font-size: var(--wl-font-size-control);
+    font-weight: 500;
+    color: var(--wl-color-text);
+    transition: border-color var(--wl-transition-fast);
+
+    &::placeholder { color: var(--wl-color-text-muted); font-weight: 400; }
+    &:focus { outline: none; border-color: var(--wl-color-primary); }
+    &:focus-visible { box-shadow: var(--wl-focus-ring); }
+}
+
+.wl-select {
+    width: auto;
+    appearance: none;
+    padding-right: 35px;
+    background: var(--wl-color-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7566' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 16px;
+    cursor: pointer;
+}
+
+.wl-input-icon {
+    position: relative;
+
+    & svg {
+        position: absolute;
+        top: 50%;
+        left: 12px;
+        width: 15px;
+        height: 15px;
+        transform: translateY(-50%);
+        color: var(--wl-color-text-muted);
+        pointer-events: none;
+    }
+
+    & .wl-input { padding-left: 34px; }
+}
+
+/* ------------------------------------------------------------------
+ * Card
+ * ------------------------------------------------------------------ */
+.wl-card {
+    background: var(--wl-color-surface);
+    border: 1px solid var(--wl-color-border);
+    border-radius: var(--wl-radius-card);
+    min-width: 0;
+    overflow: hidden;
+}
+
+.wl-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wl-space-5);
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--wl-color-border);
+}
+
+.wl-card__title {
+    font-size: var(--wl-font-size-card-title);
+    font-weight: 700;
+}
+
+.wl-card__subtitle {
+    font-size: var(--wl-font-size-caption);
+    color: var(--wl-color-text-muted);
+}
+
+/* ------------------------------------------------------------------
+ * Add entry row:  [ Task name ............ ] [ Hours ] [ + Add ]
+ * ------------------------------------------------------------------ */
+.wl-add {
+    display: grid;
+    grid-template-columns: 1fr 130px auto;
+    gap: var(--wl-space-4);
+    align-items: end;
+    padding: 18px 20px;
+
+    @media (max-width: 640px) { grid-template-columns: 1fr 1fr; & .wl-btn { grid-column: 1 / -1; } }
+}
+
+.wl-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wl-space-2);
+    min-width: 0;
+
+    @media (max-width: 640px) { &:first-child { grid-column: 1 / -1; } }
+}
+
+.wl-label {
+    font-size: var(--wl-font-size-sm);
+    font-weight: 600;
+
+    & em { color: var(--wl-color-danger); font-style: normal; }
+}
+
+/* ------------------------------------------------------------------
+ * Table
+ * ------------------------------------------------------------------ */
+.wl-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    & th {
+        padding: var(--wl-cell-padding);
+        background: var(--wl-surface-subtle);
+        border-bottom: 1px solid var(--wl-color-border);
+        font-size: var(--wl-font-size-th);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: var(--wl-letter-spacing-caps);
+        color: var(--wl-color-text-muted);
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    & td {
+        padding: var(--wl-cell-padding);
+        border-bottom: 1px solid var(--wl-color-border);
+        vertical-align: middle;
+    }
+
+    & tbody tr {
+        transition: background var(--wl-transition-fast);
+        &:hover { background: var(--wl-surface-hover); }
+        &:last-child td { border-bottom: 0; }
+    }
+
+    & tfoot td {
+        background: var(--wl-surface-highlight);
+        color: var(--wl-color-primary);
+        font-weight: 700;
+        font-size: var(--wl-font-size-lg);
+        border-top: 1px solid var(--wl-color-border);
+    }
+
+    & .wl-num { text-align: right; font-weight: 700; white-space: nowrap; }
+    & .wl-idx { width: 44px; color: var(--wl-color-text-muted); }
+    & .wl-actions { width: 90px; }
+}
+
+.wl-row-actions {
+    display: flex;
+    gap: var(--wl-space-2);
+    justify-content: flex-end;
+}
+
+/* Day rows on the admin history: tasks listed in one cell */
+.wl-day {
+    white-space: nowrap;
+
+    & b { display: block; font-weight: 600; line-height: 1.3; }
+    & span { font-size: var(--wl-font-size-caption); color: var(--wl-color-text-muted); }
+}
+
+.wl-tasks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--wl-space-1);
+
+    & li {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--wl-space-7);
+        max-width: 560px;
+    }
+
+    & li span:last-child { color: var(--wl-color-text-muted); font-weight: 600; white-space: nowrap; }
+}
+
+.wl-missing {
+    color: var(--wl-color-danger);
+    font-weight: 600;
+    font-size: var(--wl-font-size-control);
+}
+
+tr[data-row-state="missing"] { background: var(--wl-color-danger-bg); }
+tr[data-row-state="weekend"] { color: var(--wl-color-text-muted); background: var(--wl-surface-subtle); }
+
+/* ------------------------------------------------------------------
+ * Small stats row
+ * ------------------------------------------------------------------ */
+.wl-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--wl-space-5);
+}
+
+.wl-stat {
+    padding: 14px 18px;
+    background: var(--wl-color-surface);
+    border: 1px solid var(--wl-color-border);
+    border-radius: var(--wl-radius-card);
+
+    &.wl-stat--featured {
+        background: var(--wl-gradient-featured);
+        border-color: transparent;
+        color: var(--wl-color-white);
+        & .wl-stat__label { color: var(--wl-featured-text-muted); }
+    }
+}
+
+.wl-stat__label {
+    font-size: var(--wl-font-size-xs);
+    color: var(--wl-color-text-muted);
+}
+
+.wl-stat__value {
+    font-size: var(--wl-font-size-kpi);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+/* ------------------------------------------------------------------
+ * Profile
+ * ------------------------------------------------------------------ */
+.wl-profile {
+    display: flex;
+    align-items: center;
+    gap: var(--wl-space-4);
+    min-width: 0;
+}
+
+.wl-profile__avatar {
+    width: var(--wl-avatar-size);
+    height: var(--wl-avatar-size);
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: var(--wl-radius-round);
+    background: var(--wl-surface-highlight);
+    color: var(--wl-color-primary);
+    font-size: var(--wl-font-size-sm);
+    font-weight: 700;
+
+    .wl-profile--lg & { width: 46px; height: 46px; font-size: var(--wl-font-size-lg); }
+}
+
+.wl-profile__name {
+    font-size: var(--wl-font-size-control);
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    .wl-profile--lg & { font-size: var(--wl-font-size-section); }
+}
+
+.wl-profile__meta {
+    font-size: var(--wl-font-size-caption);
+    color: var(--wl-color-text-muted);
+    line-height: 1.3;
+}
+
+/* ------------------------------------------------------------------
+ * Admin: people list (left) + history panel (right)
+ * ------------------------------------------------------------------ */
+.wl-split {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: var(--wl-space-8);
+    align-items: start;
+
+    @media (max-width: 900px) { grid-template-columns: 1fr; }
+}
+
+.wl-people {
+    position: sticky;
+    top: 20px;
+}
+
+.wl-people__search { padding: var(--wl-space-5); border-bottom: 1px solid var(--wl-color-border); }
+
+.wl-people__list {
+    list-style: none;
+    margin: 0;
+    padding: var(--wl-space-2);
+    max-height: 560px;
+    overflow-y: auto;
+}
+
+.wl-person {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wl-space-4);
+    padding: var(--wl-space-3) var(--wl-space-4);
+    border-radius: var(--wl-radius-md);
+    cursor: pointer;
+    transition: background var(--wl-transition-fast);
+
+    &:hover { background: var(--wl-surface-hover); }
+
+    &[aria-selected="true"] {
+        background: var(--wl-color-primary);
+        color: var(--wl-color-white);
+
+        & .wl-profile__avatar { background: var(--wl-featured-badge-bg); color: var(--wl-color-white); }
+        & .wl-profile__meta { color: var(--wl-featured-text-muted); }
+        & .wl-person__hours { background: var(--wl-featured-badge-bg); color: var(--wl-color-white); }
+    }
+}
+
+.wl-person__hours {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: var(--wl-radius-pill);
+    background: var(--wl-surface-highlight);
+    color: var(--wl-color-primary);
+    font-size: var(--wl-font-size-xs);
+    font-weight: 700;
+
+    &[data-empty] { background: var(--wl-color-danger-bg); color: var(--wl-color-danger); }
+}
+
+.wl-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wl-space-7);
+    min-width: 0;
+}
+
+.wl-panel__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wl-space-5);
+    flex-wrap: wrap;
+}
+
+.wl-panel__tools {
+    display: flex;
+    align-items: center;
+    gap: var(--wl-space-4);
+    flex-wrap: wrap;
+}
+
+/* ------------------------------------------------------------------
+ * Empty state
+ * ------------------------------------------------------------------ */
+.wl-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--wl-space-2);
+    padding: 34px 20px;
+    color: var(--wl-color-text-muted);
+
+    & > svg { width: 90px; height: auto; margin-bottom: var(--wl-space-3); }
+}
+
+.wl-empty__title {
+    font-size: var(--wl-font-size-section);
+    font-weight: 600;
+    color: var(--wl-color-text);
+}
+
+.wl-empty__text { font-size: var(--wl-font-size-control); max-width: 300px; }
+
+/* ------------------------------------------------------------------
+ * Preview labels (mockup only)
+ * ------------------------------------------------------------------ */
+.wl-demo-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 46px 0 16px;
+    font-family: var(--wl-font-family);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--wl-color-text-muted);
+
+    &::after { content: ""; flex: 1; height: 1px; background: var(--wl-color-border); }
+}
+
+.wl-demo-nav {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    font-family: var(--wl-font-family);
+    font-size: 12px;
+
+    & a {
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--wl-color-border);
+        background: #fff;
+        color: var(--wl-color-primary);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    & a[aria-current] { background: var(--wl-color-primary); color: #fff; border-color: transparent; }
+}
+
+/* Divider between the add row and the list */
+.wl-add + .wl-table { border-top: 1px solid var(--wl-color-border); }
+.wl-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ==================================================================
+ * Interactive parts (used by the JS in design/js/)
+ * ================================================================== */
+
+.wl-app [hidden] { display: none !important; }
+
+/* ------------------------------------------------------------------
+ * Segmented tabs (List / Calendar)
+ * ------------------------------------------------------------------ */
+.wl-tabs {
+    display: inline-flex;
+    gap: var(--wl-space-1);
+    padding: var(--wl-space-1);
+    background: var(--wl-color-surface);
+    border: 1px solid var(--wl-color-border);
+    border-radius: var(--wl-radius-lg);
+}
+
+.wl-tabs__item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wl-space-2);
+    height: var(--wl-control-height);
+    padding: 8px 14px;
+    border-radius: var(--wl-radius-md);
+    font-size: var(--wl-font-size-control);
+    font-weight: 600;
+    color: var(--wl-color-text-muted);
+    cursor: pointer;
+    transition: background var(--wl-transition-fast), color var(--wl-transition-fast);
+
+    & input { position: absolute; opacity: 0; pointer-events: none; }
+    & svg { width: 15px; height: 15px; }
+
+    &:hover { color: var(--wl-color-primary); }
+    &:has(input:checked) { background: var(--wl-color-primary); color: var(--wl-color-white); }
+    &:has(input:focus-visible) { box-shadow: var(--wl-focus-ring); }
+}
+
+/* Only the chosen view is shown: .wl-app[data-view="list" | "calendar"] */
+.wl-view {
+    display: none;
+
+    .wl-app[data-view="list"] &[data-view="list"],
+    .wl-app[data-view="calendar"] &[data-view="calendar"] {
+        display: flex;
+        flex-direction: column;
+        gap: var(--wl-space-7);
+        animation: wl-fade 0.25s ease-out both;
+    }
+}
+
+@keyframes wl-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.wl-head__tools {
+    display: flex;
+    align-items: center;
+    gap: var(--wl-space-4);
+    flex-wrap: wrap;
+}
+
+/* ------------------------------------------------------------------
+ * Add row: edit mode
+ * ------------------------------------------------------------------ */
+.wl-add[data-editing] {
+    background: var(--wl-surface-highlight);
+
+    & .wl-label::after { content: " (editing)"; color: var(--wl-color-primary-hover); font-weight: 500; }
+    & .wl-field:nth-child(2) .wl-label::after { content: none; }
+}
+
+.wl-add__buttons { display: flex; gap: var(--wl-space-3); }
+
+.wl-error {
+    grid-column: 1 / -1;
+    margin-top: calc(var(--wl-space-2) * -1);
+    font-size: var(--wl-font-size-sm);
+    font-weight: 500;
+    color: var(--wl-color-danger);
+}
+
+.wl-table tbody tr[data-editing] { background: var(--wl-surface-highlight); }
+
+/* Day detail under the admin calendar */
+.wl-detail__hint {
+    padding: var(--wl-space-8);
+    text-align: center;
+    font-size: var(--wl-font-size-control);
+    color: var(--wl-color-text-muted);
+}
+
+/* ------------------------------------------------------------------
+ * Toast
+ * ------------------------------------------------------------------ */
+.wl-toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1000;
+    padding: 11px 16px;
+    border-radius: var(--wl-radius-lg);
+    background: var(--wl-color-primary);
+    color: var(--wl-color-white);
+    font-family: var(--wl-font-family);
+    font-size: var(--wl-font-size-control);
+    font-weight: 500;
+    box-shadow: var(--wl-shadow-dropdown);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity var(--wl-transition-fast), transform var(--wl-transition-fast);
+    pointer-events: none;
+
+    &[data-show] { opacity: 1; transform: none; }
+    &[data-tone="danger"] { background: var(--wl-color-danger); }
+}
+
+.wl-people__title {
+    padding: var(--wl-space-4) var(--wl-space-5) 0;
+    font-size: var(--wl-font-size-th);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: var(--wl-letter-spacing-caps);
+    color: var(--wl-color-text-muted);
+}
+
+.wl-demo-nav__reset {
+    margin-left: auto;
+    padding: 6px 12px;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--wl-color-text-muted);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* ------------------------------------------------------------------
+ * Period filter:  [ Month ▾ ]  ‹ [ 2026-12-01 to 2026-12-31 ] ›
+ * ------------------------------------------------------------------ */
+.wl-range {
+    display: flex;
+    align-items: center;
+    gap: var(--wl-space-3);
+    flex-wrap: wrap;
+}
+
+.wl-range__nav {
+    display: flex;
+    align-items: center;
+    gap: var(--wl-space-2);
+}
+
+.wl-daterange {
+    width: 230px;
+    padding-left: 36px;
+    background: var(--wl-color-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7566' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E") no-repeat 12px center / 15px;
+    cursor: pointer;
+
+    &:hover { border-color: var(--wl-color-primary-hover); }
+
+    /* Month / Week: the arrows set the range, the field is read-only */
+    &[data-locked="true"] {
+        background-color: var(--wl-surface-subtle);
+        color: var(--wl-color-text-muted);
+        cursor: default;
+        &:hover { border-color: var(--wl-color-border); }
+    }
+}
+
+.wl-app .wl-range [hidden] { display: none !important; }
+
+/* ==================================================================
+ * Calendar — same look as Attend Tech (.at-calendar) and the theme
+ * (admin-dashboard.css → .month-card): one small card per month,
+ * two months in a row.
+ * ================================================================== */
+
+@keyframes wl-pop {
+    from { opacity: 0; transform: scale(0.92); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes wl-pulse-ring {
+    0%   { box-shadow: 0 0 0 0 rgba(83, 148, 32, 0.45); }
+    70%  { box-shadow: 0 0 0 6px rgba(83, 148, 32, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(83, 148, 32, 0); }
+}
+
+/* Two calendars per row (one on small screens) */
+.wl-calendars {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--wl-space-7);
+
+    @media (max-width: 900px) { grid-template-columns: 1fr; }
+}
+
+/* One month */
+.wl-calendar {
+    background: var(--wl-color-surface);
+    border: 1px solid var(--wl-color-border);
+    border-radius: var(--wl-radius-xl);
+    transition: border-color var(--wl-transition-base);
+
+    &:hover { border-color: var(--wl-color-primary-hover); }
+}
+
+.wl-calendar__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--wl-color-border);
+    background: linear-gradient(180deg, var(--wl-surface-subtle), var(--wl-color-surface));
+    border-radius: var(--wl-radius-xl) var(--wl-radius-xl) 0 0;
+}
+
+.wl-calendar__month {
+    font-size: var(--wl-font-size-card-title);
+    font-weight: 800;
+}
+
+.wl-calendar__sum {
+    font-size: var(--wl-font-size-xs);
+    font-weight: 600;
+    color: var(--wl-color-primary);
+}
+
+.wl-calendar__weekdays,
+.wl-calendar__days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--wl-space-1);
+    padding: 0 var(--wl-space-5);
+}
+
+.wl-calendar__weekdays {
+    padding-top: var(--wl-space-4);
+    padding-bottom: var(--wl-space-2);
+
+    & div {
+        font-size: var(--wl-font-size-micro);
+        font-weight: 700;
+        text-transform: uppercase;
+        text-align: center;
+        color: var(--wl-color-text-muted);
+    }
+}
+
+.wl-calendar__days { padding-bottom: var(--wl-space-5); }
+
+/* One day */
+.wl-calendar__day {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+    min-height: 50px;
+    margin: 0;
+    padding: 4px 5px;
+    border: 1px solid var(--wl-color-border);
+    border-radius: var(--wl-radius-sm);
+    background: var(--wl-color-surface);
+    color: var(--wl-color-text);
+    font-family: inherit;
+    text-align: left;
+    outline: none;
+    cursor: default;
+    animation: wl-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 12ms);
+    transition: transform var(--wl-transition-fast), box-shadow var(--wl-transition-fast), border-color var(--wl-transition-fast);
+
+    /* Position in the month (set by data-state from JS) */
+    &[data-state="pad"]    { border-color: transparent; background: transparent; animation: none; }
+    &[data-state="out"]    { opacity: 0.35; }
+    &[data-state="future"] { opacity: 0.5; }
+
+    /* Status colors — same pairs as Attend Tech's present / incomplete / absent / weekend */
+    &[data-state="full"]    { background: var(--wl-status-success-bg); color: var(--wl-status-success-text); border-color: transparent; }
+    &[data-state="low"]     { background: var(--wl-status-warning-bg); color: var(--wl-status-warning-text); border-color: transparent; }
+    &[data-state="missing"] { background: var(--wl-status-danger-bg);  color: var(--wl-status-danger-text);  border-color: transparent; }
+    &[data-state="weekend"] { background: var(--wl-status-neutral-bg); color: var(--wl-status-neutral-text); border-color: transparent; }
+
+    /* Today: highlight + soft pulse */
+    &[data-today] {
+        border: 1px solid var(--wl-color-primary);
+        animation: wl-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both, wl-pulse-ring 2.2s ease-out 0.6s infinite;
+        animation-delay: calc(var(--i, 0) * 12ms), 0.6s;
+    }
+    &[data-today][data-state="empty"] { background: var(--wl-surface-highlight); }
+
+    /* Clicked day */
+    &[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--wl-color-primary); }
+
+    /* Clickable days lift on hover and show the details */
+    &:is(button):not(:disabled) {
+        cursor: pointer;
+
+        &:hover {
+            z-index: 10;
+            transform: translateY(-2px);
+            box-shadow: var(--wl-shadow-dropdown);
+        }
+    }
+
+    &:hover,
+    &:focus-visible {
+        z-index: 10;
+
+        & .wl-calendar__details {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) scale(1);
+        }
+    }
+
+    &:focus-visible { box-shadow: var(--wl-focus-ring); }
+}
+
+.wl-calendar__date {
+    font-size: var(--wl-font-size-caption);
+    color: var(--wl-color-text-muted);
+    opacity: 0.4;
+    line-height: 1.2;
+
+    .wl-calendar__day:is([data-state="full"], [data-state="low"], [data-state="missing"], [data-state="weekend"]) > & {
+        color: inherit;
+        opacity: 0.7;
+    }
+}
+
+.wl-calendar__value {
+    font-size: var(--wl-font-size-caption);
+    font-weight: 600;
+    line-height: 1.2;
+
+    @media (max-width: 480px) { font-size: var(--wl-font-size-micro); }
+}
+
+/* Hover popover with the day's tasks (Attend Tech: .at-calendar__details) */
+.wl-calendar__details {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    z-index: 10;
+    width: max-content;
+    min-width: 170px;
+    max-width: 260px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: var(--wl-color-surface);
+    border: 1px solid var(--wl-color-primary);
+    border-radius: var(--wl-radius-md);
+    box-shadow: var(--wl-shadow-dropdown);
+    color: var(--wl-color-text);
+    font-size: var(--wl-font-size-sm);
+    font-weight: 500;
+    line-height: 1.45;
+    text-align: left;
+    white-space: normal;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(-50%) scale(0.5);
+    transform-origin: bottom center;
+    transition: var(--wl-transition-fast);
+
+    &::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        margin-left: -6px;
+        border: 6px solid transparent;
+        border-top-color: var(--wl-color-primary);
+    }
+
+    /* First two weeks: open below the day so it isn't cut off */
+    .wl-calendar__day:nth-child(-n+14) > & {
+        bottom: auto;
+        top: calc(100% + 8px);
+        transform-origin: top center;
+
+        &::after {
+            top: auto;
+            bottom: 100%;
+            border-top-color: transparent;
+            border-bottom-color: var(--wl-color-primary);
+        }
+    }
+
+    /* First / last column: keep it inside the calendar */
+    .wl-calendar__day:nth-child(7n+1) > & { left: 0; transform: scale(0.5); &::after { left: 20px; } }
+    .wl-calendar__day:nth-child(7n) > &   { left: auto; right: 0; transform: scale(0.5); &::after { left: auto; right: 14px; } }
+    .wl-calendar__day:is(:nth-child(7n+1), :nth-child(7n)):is(:hover, :focus-visible) > & { transform: scale(1); }
+}
+
+.wl-calendar__details-title {
+    font-weight: 600;
+    color: var(--wl-color-primary);
+}
+
+.wl-calendar__details-row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--wl-space-5);
+    color: var(--wl-color-text-muted);
+
+    & b { flex-shrink: 0; font-weight: 600; color: var(--wl-color-text); }
+}
+
+/* Legend under the calendars */
+.wl-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--wl-space-3) var(--wl-space-7);
+    font-size: var(--wl-font-size-xs);
+    color: var(--wl-color-text-muted);
+
+    & span { display: inline-flex; align-items: center; gap: var(--wl-space-2); }
+    & i { width: 11px; height: 11px; border-radius: 3px; }
+}
+
+/* Title + period filter above the calendars */
+.wl-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wl-space-5);
+    flex-wrap: wrap;
+}
+
+/* ==================================================================
+ * Start / end time (optional) → hours worked out automatically
+ * ================================================================== */
+.wl-add {
+    grid-template-columns: minmax(200px, 1fr) 130px 130px 110px auto;
+
+    @media (max-width: 900px) {
+        grid-template-columns: 1fr 1fr 1fr;
+        & .wl-field:first-child, & .wl-add__buttons { grid-column: 1 / -1; }
+    }
+}
+
+.wl-label span:not(.wl-auto) { font-weight: 400; color: var(--wl-color-text-muted); }
+
+/* "auto" tag next to Hours when it comes from the times */
+.wl-auto {
+    margin-left: var(--wl-space-1);
+    padding: 1px 7px;
+    border-radius: var(--wl-radius-pill);
+    background: var(--wl-status-success-bg);
+    color: var(--wl-status-success-text);
+    font-size: var(--wl-font-size-caption);
+    font-weight: 600;
+}
+
+/* Hours locked while it is calculated from the times */
+.wl-input[readonly]:not(.wl-daterange) {
+    background: var(--wl-surface-highlight);
+    color: var(--wl-color-primary);
+    font-weight: 700;
+    cursor: default;
+}
+
+/* Time text in tables / popovers */
+.wl-time-range {
+    font-size: var(--wl-font-size-control);
+    color: var(--wl-color-text-muted);
+    white-space: nowrap;
+}
+
+.wl-tasks li small,
+.wl-calendar__details-row small {
+    display: block;
+    font-size: var(--wl-font-size-caption);
+    color: var(--wl-color-text-muted);
+    line-height: 1.3;
+}
+
+.wl-calendar__details-row { align-items: baseline; }
+
+/* flatpickr time picker inputs look like our inputs */
+.wl-add .flatpickr-input[readonly]:not([data-ref="hours"]) { background: var(--wl-color-surface); color: var(--wl-color-text); font-weight: 500; cursor: pointer; }
+.wl-add[data-editing] .wl-field:not(:first-child) .wl-label::after { content: none; }

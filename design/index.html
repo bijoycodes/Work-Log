@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Work Log — My Work Log</title>
+    <!-- Preview only: in WordPress, Poppins is already loaded by Elementor -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="vendor/flatpickr.css"> <!-- from the theme (flatpickr-style) -->
+    <link rel="stylesheet" href="variables.css">
+    <link rel="stylesheet" href="worklog.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+        <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+        <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+        <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+        <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+        <symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+    </defs>
+</svg>
+
+<div class="wl-preview">
+
+    <nav class="wl-demo-nav">
+        <a href="index.html" aria-current="page">Page 1 · My Work Log (employee)</a>
+        <a href="all-users.html">Page 2 · All Work Logs (admin)</a>
+        <button type="button" class="wl-demo-nav__reset" data-wl-reset>Reset demo data</button>
+    </nav>
+
+    <!--
+        [worklog_my_log]
+        JS: js/my-log.js — looks for [data-wl="my-log"] and the data-ref="…" elements inside.
+        data-view="list" | "calendar" switches the visible view (CSS).
+    -->
+    <div class="wl-app" data-wl="my-log" data-view="list">
+
+        <header class="wl-head">
+            <div>
+                <h1 class="wl-head__title">My Work Log</h1>
+                <p class="wl-head__subtitle">Add what you worked on and how many hours. Give a start and end time and the hours are worked out for you.</p>
+            </div>
+
+            <div class="wl-tabs" role="radiogroup" aria-label="View">
+                <label class="wl-tabs__item"><input type="radio" name="wl-view" value="list" checked><svg><use href="#i-list"/></svg> List</label>
+                <label class="wl-tabs__item"><input type="radio" name="wl-view" value="calendar"><svg><use href="#i-calendar"/></svg> Calendar</label>
+            </div>
+        </header>
+
+        <!-- ========== LIST VIEW: one day ========== -->
+        <section class="wl-view" data-view="list">
+            <div class="wl-card">
+                <div class="wl-card__header">
+                    <div>
+                        <div class="wl-card__title" data-ref="dayTitle">Today</div>
+                        <div class="wl-card__subtitle" data-ref="daySubtitle"></div>
+                    </div>
+                    <div class="wl-head__tools">
+                        <button type="button" class="wl-btn wl-btn--secondary" data-ref="todayBtn">Go to today</button>
+                        <div class="wl-daynav">
+                            <button type="button" class="wl-btn wl-btn--icon" data-ref="prevDay" aria-label="Previous day"><svg><use href="#i-left"/></svg></button>
+                            <span class="wl-daynav__label"><svg><use href="#i-calendar"/></svg> <span data-ref="dayLabel"></span></span>
+                            <button type="button" class="wl-btn wl-btn--icon" data-ref="nextDay" aria-label="Next day"><svg><use href="#i-right"/></svg></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add / edit -->
+                <form class="wl-add" data-ref="form" novalidate>
+                    <div class="wl-field">
+                        <label class="wl-label" for="wl-task">Task name <em>*</em></label>
+                        <input class="wl-input" id="wl-task" data-ref="task" type="text" maxlength="200" placeholder="What did you work on?" autocomplete="off">
+                    </div>
+                    <div class="wl-field">
+                        <label class="wl-label" for="wl-start">Start <span>optional</span></label>
+                        <input class="wl-input" id="wl-start" data-ref="start" type="time" placeholder="--:--">
+                    </div>
+                    <div class="wl-field">
+                        <label class="wl-label" for="wl-end">End <span>optional</span></label>
+                        <input class="wl-input" id="wl-end" data-ref="end" type="time" placeholder="--:--">
+                    </div>
+                    <div class="wl-field">
+                        <label class="wl-label" for="wl-hours">Hours <em>*</em> <span class="wl-auto" data-ref="hoursAuto" hidden>auto</span></label>
+                        <input class="wl-input" id="wl-hours" data-ref="hours" type="number" min="0.25" max="24" step="0.25" placeholder="e.g. 1.5">
+                    </div>
+                    <div class="wl-add__buttons">
+                        <button type="button" class="wl-btn wl-btn--secondary" data-ref="cancel" hidden>Cancel</button>
+                        <button type="submit" class="wl-btn wl-btn--primary" data-ref="submit"><svg><use href="#i-plus"/></svg> <span>Add</span></button>
+                    </div>
+                    <p class="wl-error" data-ref="error" hidden></p>
+                </form>
+
+                <!-- Entries (rows are added by JS) -->
+                <table class="wl-table" data-ref="table">
+                    <thead>
+                        <tr><th class="wl-idx">#</th><th>Task</th><th>Time</th><th class="wl-num">Hours</th><th class="wl-actions"></th></tr>
+                    </thead>
+                    <tbody data-ref="rows"></tbody>
+                    <tfoot>
+                        <tr><td></td><td>Total</td><td></td><td class="wl-num" data-ref="total">0 h</td><td></td></tr>
+                    </tfoot>
+                </table>
+
+                <!-- Shown instead of the table when the day has no entries -->
+                <div class="wl-empty" data-ref="empty" style="border-top:1px solid var(--wl-color-border)" hidden>
+                    <svg viewBox="0 0 120 100" fill="none"><rect x="18" y="14" width="84" height="74" rx="10" fill="#EFF3E7" stroke="#E4E9DC" stroke-width="2"/><rect x="32" y="32" width="40" height="6" rx="3" fill="#539420" opacity=".5"/><rect x="32" y="46" width="56" height="6" rx="3" fill="#E4E9DC"/><rect x="32" y="60" width="48" height="6" rx="3" fill="#E4E9DC"/></svg>
+                    <div class="wl-empty__title">No work added for this day</div>
+                    <p class="wl-empty__text">Type a task name and hours above, then press Add.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== CALENDAR VIEW: Month / Week / Custom range ========== -->
+        <section class="wl-view" data-view="calendar">
+            <div class="wl-toolbar">
+                <div>
+                    <div class="wl-card__title" data-ref="monthTitle"></div>
+                    <div class="wl-card__subtitle" data-ref="monthSubtitle"></div>
+                </div>
+                <div class="wl-range" data-ref="range">
+                        <select class="wl-select" data-range="mode" aria-label="Period">
+                            <option value="month" selected>Month</option>
+                            <option value="week">Week</option>
+                            <option value="custom">Custom</option>
+                        </select>
+                        <div class="wl-range__nav">
+                            <button type="button" class="wl-btn wl-btn--icon" data-range="prev" aria-label="Previous"><svg><use href="#i-left"/></svg></button>
+                            <input type="text" class="wl-input wl-daterange" data-range="input" readonly data-locked="true" placeholder="Select date range" aria-label="Date range">
+                            <button type="button" class="wl-btn wl-btn--icon" data-range="next" aria-label="Next"><svg><use href="#i-right"/></svg></button>
+                        </div>
+                    </div>
+            </div>
+
+            <!-- One calendar card per month, two per row (filled by JS) -->
+            <div class="wl-calendars" data-ref="calendar"></div>
+
+            <div class="wl-legend">
+                <span><i style="background:var(--wl-status-success-bg)"></i>8 h or more</span>
+                <span><i style="background:var(--wl-status-warning-bg)"></i>Less than 8 h</span>
+                <span><i style="background:var(--wl-status-danger-bg)"></i>Not logged</span>
+                <span><i style="background:var(--wl-status-neutral-bg)"></i>Weekend</span>
+                <span>Hover a day to see its tasks · click to open it</span>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script src="vendor/flatpickr.js"></script> <!-- from the theme (flatpickr-script) -->
+<script src="js/common.js"></script>
+<script src="js/my-log.js"></script>
+</body>
+</html>

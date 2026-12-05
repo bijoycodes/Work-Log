@@ -1,0 +1,21 @@
+{
+    "name": "forazitech/worklog",
+    "description": "Daily work log for WordPress: task, hours, optional start / end time. Shortcodes and Elementor widgets.",
+    "license": "GPL-2.0-or-later",
+    "autoload": {
+        "psr-4": {
+            "ForaziTech\\WorkLog\\": "includes/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Forazi Tech"
+        }
+    ],
+    "require": {
+        "php": ">=7.4"
+    },
+    "config": {
+        "optimize-autoloader": true
+    }
+}

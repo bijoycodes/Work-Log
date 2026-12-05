@@ -1,0 +1,117 @@
+/**
+ * Work Log — design tokens
+ *
+ * Same system as Attend Tech (docs/design.md there), based on the Forazi Tech
+ * child theme (hello-elementor-child-FT/assets/css/common.css).
+ * Every token reads the theme's global variable first, then falls back.
+ * Use only --wl-* variables and .wl- classes in plugin CSS.
+ */
+:root {
+    /* Brand & base */
+    --wl-color-primary:       var(--dark-green, #064403);
+    --wl-color-primary-hover: var(--mid-green, #539420);
+    --wl-color-accent:        var(--accent, #D0D91E);
+    --wl-color-bg:            var(--bg, #F6F8F1);
+    --wl-color-surface:       var(--bg-card, #FFFFFF);
+    --wl-color-white:         var(--white, #FFFFFF);
+    --wl-color-text:          var(--ink, #131313);
+    --wl-color-text-muted:    var(--muted, #6B7566);
+    --wl-color-border:        var(--border, #E4E9DC);
+    --wl-color-danger:        var(--danger, #C4453B);
+    --wl-color-danger-bg:     var(--danger-bg, #FBEAE8);
+
+    --wl-surface-subtle:      #FBFCF9;
+    --wl-surface-hover:       #F4F7EF;
+    --wl-surface-highlight:   #EFF3E7;
+
+    --wl-gradient-featured:   linear-gradient(135deg, #064403 0%, #0b6b06 100%);
+    --wl-featured-text-muted: rgba(255, 255, 255, 0.65);
+    --wl-featured-badge-bg:   rgba(255, 255, 255, 0.15);
+    --wl-featured-border:     rgba(255, 255, 255, 0.18);
+
+    /* Status pairs */
+    --wl-status-success-bg:   #BBF7D0;
+    --wl-status-success-text: #166534;
+    --wl-status-info-bg:      var(--info-bg, #EFF3E7);
+    --wl-status-info-text:    var(--info-text, #3E5C2E);
+    --wl-status-warning-bg:   var(--warn-bg, #FCF7CF);
+    --wl-status-warning-text: var(--warn-text, #7A6B00);
+    --wl-status-danger-bg:    var(--danger-bg, #FBEAE8);
+    --wl-status-danger-text:  var(--danger, #C4453B);
+    --wl-status-neutral-bg:   var(--hold-bg, #EDEEEA);
+    --wl-status-neutral-text: var(--hold-text, #6B6F63);
+    --wl-status-blue-bg:      #E0F2FE;
+    --wl-status-blue-text:    #0284C7;
+    --wl-status-orange-bg:    #FEF3C7;
+    --wl-status-orange-text:  #B45309;
+    --wl-status-purple-bg:    #EDE9FE;
+    --wl-status-purple-text:  #6D28D9;
+    --wl-status-teal-bg:      #E6FFFB;
+    --wl-status-teal-text:    #0F8F76;
+
+    /* Work-log meanings */
+    --wl-done-bg:        var(--wl-status-success-bg);
+    --wl-done-text:      var(--wl-status-success-text);
+    --wl-progress-bg:    var(--wl-status-blue-bg);
+    --wl-progress-text:  var(--wl-status-blue-text);
+    --wl-blocked-bg:     var(--wl-status-danger-bg);
+    --wl-blocked-text:   var(--wl-status-danger-text);
+    --wl-review-bg:      var(--wl-status-warning-bg);
+    --wl-review-text:    var(--wl-status-warning-text);
+    --wl-submitted-bg:   var(--wl-status-info-bg);
+    --wl-submitted-text: var(--wl-status-info-text);
+    --wl-draft-bg:       var(--wl-status-neutral-bg);
+    --wl-draft-text:     var(--wl-status-neutral-text);
+
+    /* Typography */
+    --wl-font-family:          "Poppins", sans-serif;
+    --wl-font-size-kpi:        24px;
+    --wl-font-size-title:      22px;
+    --wl-font-size-section:    15px;
+    --wl-font-size-lg:         14px;
+    --wl-font-size-card-title: 13.5px;
+    --wl-font-size-base:       13px;
+    --wl-font-size-control:    12.5px;
+    --wl-font-size-sm:         12px;
+    --wl-font-size-xs:         11.5px;
+    --wl-font-size-th:         11px;
+    --wl-font-size-caption:    10.5px;
+    --wl-font-size-micro:      9.5px;
+    --wl-letter-spacing-caps:  0.5px;
+    --wl-line-height-body:     1.6;
+
+    /* Spacing */
+    --wl-space-1: 4px;  --wl-space-2: 6px;  --wl-space-3: 8px;  --wl-space-4: 10px;
+    --wl-space-5: 12px; --wl-space-6: 14px; --wl-space-7: 16px; --wl-space-8: 20px;
+    --wl-space-9: 24px; --wl-space-10: 30px;
+    --wl-cell-padding:    12px 16px;
+    --wl-card-padding:    18px 20px;
+    --wl-control-padding: 9px 13px;
+    --wl-button-padding:  11px 18px;
+    --wl-control-height:  34px;
+
+    /* Radius */
+    --wl-radius-sm:      7px;
+    --wl-radius-md:      8px;
+    --wl-radius-control: 9px;
+    --wl-radius-lg:      10px;
+    --wl-radius-card:    var(--radius, 12px);
+    --wl-radius-xl:      14px;
+    --wl-radius-pill:    20px;
+    --wl-radius-round:   50%;
+
+    /* Shadows (border-first) */
+    --wl-shadow-raised:   0 4px 18px rgba(6, 68, 3, 0.06);
+    --wl-shadow-dropdown: 0 3px 13px rgba(0, 0, 0, 0.08);
+    --wl-focus-ring:      0 0 0 2px var(--wl-color-primary-hover);
+
+    /* Sizes */
+    --wl-avatar-size:      34px;
+    --wl-icon-badge-size:  36px;
+    --wl-icon-button-size: 30px;
+    --wl-dot-size:         6px;
+    --wl-progress-height:  8px;
+
+    --wl-transition-fast: 0.2s ease-in-out;
+    --wl-transition-base: 0.3s ease-in-out;
+}
